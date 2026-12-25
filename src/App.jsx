@@ -16,6 +16,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -107,13 +108,13 @@ export default function App() {
     return groups.map((g) => {
       const items = links.filter((l) => {
         if (l.groupId !== g.id) return false;
-        if (l.hidden && !adminOpen) return false;
+        if (l.hidden && (!adminOpen || previewMode)) return false;
         if (!q) return true;
         return l.title.toLowerCase().includes(q) || (l.subtitle || "").toLowerCase().includes(q);
       });
       return { ...g, items };
     }).filter((g) => g.items.length > 0);
-  }, [session, query, adminOpen]);
+  }, [session, query, adminOpen, previewMode]);
 
   if (!session) {
     return <LoginScreen onLogin={handleLogin} loading={loading} error={error} dark={dark} toggleDark={() => setDark(!dark)} />;
@@ -135,15 +136,16 @@ export default function App() {
           </div>
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setSuggestOpen(true)} className={"h-[34px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}><Plus className="w-3.5 h-3.5 text-[#2094C8]" /> Добавить ссылку</button>
-            {adminOpen && <button type="button" onClick={() => setAdminOpen(false)} title="Закрыть админку" className="p-2 rounded-lg border bg-[#2094C8] text-white border-[#2094C8] cursor-pointer"><Shield className="w-4 h-4" /></button>}
+            {adminOpen && <button type="button" onClick={() => setPreviewMode(!previewMode)} className={"h-[34px] px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (previewMode ? "bg-amber-500 text-white border-amber-500" : (dark ? "bg-slate-900 border-slate-700 text-slate-200" : "bg-white border-slate-300 text-slate-700"))}><Eye className="w-3.5 h-3.5" /> {previewMode ? "В админку" : "Предпросмотр"}</button>}
+            {adminOpen && <button type="button" onClick={() => { setAdminOpen(false); setPreviewMode(false); }} title="Закрыть админку" className="p-2 rounded-lg border bg-[#2094C8] text-white border-[#2094C8] cursor-pointer"><Shield className="w-4 h-4" /></button>}
             <button type="button" onClick={() => setDark(!dark)} className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-300 text-slate-700")}>{dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}</button>
-            <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); setSession(null); setAdminOpen(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
+            <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); setSession(null); setAdminOpen(false); setPreviewMode(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         </header>
 
-        {adminOpen && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} />}
+        {adminOpen && !previewMode && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} />}
 
         <div className="relative mb-5">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -158,7 +160,7 @@ export default function App() {
                 {grp.items.map((lnk) => {
                   const b1 = BRANDS[lnk.brand] || BRANDS.common; const c1 = getBrandColor(lnk.brand, lnk.color, lnk.tone); const t1 = getTextColor(lnk.brand, lnk.textColor, c1);
                   const ctrlBtnCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
-                  const adminControls = adminOpen && (
+                  const adminControls = adminOpen && !previewMode && (
                     <div className="flex items-center gap-1 shrink-0">
                       <button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} title="Вверх" className={ctrlBtnCls}><ArrowUp className="w-3.5 h-3.5" /></button>
                       <button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} title="Вниз" className={ctrlBtnCls}><ArrowDown className="w-3.5 h-3.5" /></button>
