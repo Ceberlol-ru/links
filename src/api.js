@@ -25,10 +25,11 @@ export const BRANDS = {
 };
 
 export function getBrandBadgeStyle(brand) {
-  if (brand === "yukki") return { backgroundColor: "#F4485E", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.45)" };
-  if (brand === "webzaim") return { backgroundColor: "#2094C8", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.45)" };
-  return { backgroundColor: "#E2E8F0", color: "#1E293B", borderColor: "rgba(15,23,42,0.18)" };
+  if (brand === "yukki") return { backgroundColor: "rgba(255, 228, 232, 0.92)", color: "#BE123C", borderColor: "rgba(244, 72, 94, 0.55)" };
+  if (brand === "webzaim") return { backgroundColor: "rgba(224, 242, 254, 0.92)", color: "#0369A1", borderColor: "rgba(32, 148, 200, 0.55)" };
+  return { backgroundColor: "rgba(241, 245, 249, 0.92)", color: "#334155", borderColor: "rgba(100, 116, 139, 0.45)" };
 }
+
 export function applyTone(hex, tone) {
   const clean = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#334155";
   const t = typeof tone === "number" ? Math.max(20, Math.min(100, tone)) : 100;
