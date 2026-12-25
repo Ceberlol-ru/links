@@ -7,6 +7,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
   const [yukki, setYukki] = useState(false);
   const [webzaim, setWebzaim] = useState(false);
   const [common, setCommon] = useState(true);
+  const [author, setAuthor] = useState("");
   const [comment, setComment] = useState("");
   const [done, setDone] = useState(false);
 
@@ -29,7 +30,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
   };
 
   const resetAndClose = () => {
-    setTitle(""); setUrl(""); setYukki(false); setWebzaim(false); setCommon(true); setComment(""); setDone(false);
+    setTitle(""); setUrl(""); setYukki(false); setWebzaim(false); setCommon(true); setAuthor(""); setComment(""); setDone(false);
     onClose();
   };
 
@@ -37,7 +38,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
     e.preventDefault();
     if (!title.trim() || !url.trim() || sending) return;
     const brand = yukki ? "yukki" : (webzaim ? "webzaim" : "common");
-    const ok = await onSubmit({ title: title.trim(), url: url.trim(), brand, comment: comment.trim() });
+    const ok = await onSubmit({ title: title.trim(), url: url.trim(), brand, author: author.trim(), comment: comment.trim() });
     if (ok) {
       setDone(true);
       setTimeout(() => resetAndClose(), 1100);
@@ -78,6 +79,10 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
                   {common ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />} Общая
                 </button>
               </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1 opacity-80">От кого (необязательно)</label>
+              <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Оставь имя, если появится вопрос по предложенной ссылке" className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1 opacity-80">Комментарий (необязательно)</label>

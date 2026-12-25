@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy } from "lucide-react";
 import { BRANDS, COLOR_PRESETS, TEXT_COLOR_PRESETS, getBrandColor, getTextColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
@@ -15,6 +15,8 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   const [newGroupTitle, setNewGroupTitle] = useState("");
   const [editingLinkId, setEditingLinkId] = useState(null);
   const [sugOpen, setSugOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState("");
+  const copySugUrl = (id, url) => { navigator.clipboard.writeText(url); setCopiedId(id); setTimeout(() => setCopiedId(""), 1500); };
   const [linkForm, setLinkForm] = useState(EMPTY_FORM);
 
   useEffect(() => { setGroups(data.groups || []); }, [data.groups]);
@@ -89,10 +91,15 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
             return (
               <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({b.label})</span></div>
+                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({b.label})</span>{s.author && <span className="ml-1.5 font-normal opacity-75">• от {s.author}</span>}</div>
                   <span className="text-[10px] opacity-50 shrink-0">{s.createdAt}</span>
                 </div>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#2094C8] hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#2094C8] hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
+                  <button type="button" onClick={() => copySugUrl(s.id, s.url)} title="Скопировать ссылку" className={"p-1 rounded border shrink-0 cursor-pointer " + (copiedId === s.id ? "border-emerald-500 text-emerald-500" : "border-slate-300 dark:border-slate-700 opacity-75 hover:opacity-100")}>
+                    {copiedId === s.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
                 {s.comment && <div className="opacity-75 italic">«{s.comment}»</div>}
                 <div className="flex justify-end gap-1.5 pt-1">
                   <button type="button" onClick={() => applySuggestion(s)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium cursor-pointer">В форму</button>
