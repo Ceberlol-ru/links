@@ -1,0 +1,51 @@
+import React, { useState } from "react";
+import { Lock, ArrowRight, Sun, Moon, AlertCircle } from "lucide-react";
+
+export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
+  const [pass, setPass] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!pass.trim() || loading) return;
+    onLogin(pass.trim());
+  };
+
+  return (
+    <div className={"min-h-screen flex flex-col items-center justify-center px-4 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-100 text-slate-900")}>
+      <div className="w-full max-w-[400px]">
+        <div className="flex justify-end mb-3">
+          <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50")}>
+            {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+          </button>
+        </div>
+        <div className={"rounded-2xl border p-6 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+          <div className="flex items-center justify-center gap-2 mb-5">
+            <span className="w-9 h-9 rounded-xl bg-[#F4485E] text-white font-bold text-lg flex items-center justify-center">Ю</span>
+            <span className="w-9 h-9 rounded-xl bg-[#2094C8] text-white font-bold text-lg flex items-center justify-center">В</span>
+          </div>
+          <h1 className="text-xl font-bold text-center mb-1">Портал руководителей</h1>
+          <p className={"text-xs text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Финтехпартнёр / Вебзайм</p>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-slate-700")}>Пароль доступа</label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
+              </div>
+            </div>
+            {error && (
+              <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            <button type="submit" disabled={loading || !pass.trim()} className="w-full py-2.5 px-4 rounded-xl bg-[#2094C8] hover:bg-[#1b7fa9] disabled:opacity-50 text-white font-medium text-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>{loading ? "Проверка..." : "Войти"}</span>
+              {!loading && <ArrowRight className="w-4 h-4" />}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
