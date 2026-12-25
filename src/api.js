@@ -21,9 +21,14 @@ export const TEXT_COLOR_PRESETS = [
 export const BRANDS = {
   yukki: { id: "yukki", label: "ЮККИ", badge: "Ю", defaultColor: "#F4485E", defaultTextColor: "#FFFFFF" },
   webzaim: { id: "webzaim", label: "ВЕБЗАЙМ", badge: "В", defaultColor: "#2094C8", defaultTextColor: "#FFFFFF" },
-  common: { id: "common", label: "ОБЩАЯ", badge: "О", defaultColor: "#334155", defaultTextColor: "#FFFFFF" }
+  common: { id: "common", label: "ОБЩИЙ", badge: "О", defaultColor: "#334155", defaultTextColor: "#FFFFFF" }
 };
 
+export function getBrandBadgeStyle(brand) {
+  if (brand === "yukki") return { backgroundColor: "#F4485E", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.45)" };
+  if (brand === "webzaim") return { backgroundColor: "#2094C8", color: "#FFFFFF", borderColor: "rgba(255,255,255,0.45)" };
+  return { backgroundColor: "#E2E8F0", color: "#1E293B", borderColor: "rgba(15,23,42,0.18)" };
+}
 export function applyTone(hex, tone) {
   const clean = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#334155";
   const t = typeof tone === "number" ? Math.max(20, Math.min(100, tone)) : 100;
