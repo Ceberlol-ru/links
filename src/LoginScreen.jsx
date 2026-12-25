@@ -56,12 +56,12 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
         </div>
         <div className="mt-3 space-y-2">
           <a href={TAPLINK_YUKKI} style={{ backgroundColor: "#F4485E" }} className="group flex items-center gap-2.5 py-1.5 px-3 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
-            <YukkiLogo className="w-6 h-6 rounded-md shrink-0" />
+            <YukkiLogo className="w-6 h-6 rounded-md shrink-0 border border-white/40" />
             <span className="flex-1 text-center text-xs font-semibold">Вернуться в Taplink ЮККИ</span>
             <div className="w-6 flex items-center justify-end shrink-0"><Undo2 className="w-3.5 h-3.5 opacity-0 group-hover:opacity-75 transition-opacity" /></div>
           </a>
           <a href={TAPLINK_WEBZAIM} style={{ backgroundColor: "#2094C8" }} className="group flex items-center gap-2.5 py-1.5 px-3 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
-            <WebzaimLogo onColor className="w-6 h-6 rounded-md shrink-0" />
+            <WebzaimLogo className="w-6 h-6 rounded-md shrink-0" />
             <span className="flex-1 text-center text-xs font-semibold">Вернуться в Taplink ВЕБЗАЙМ</span>
             <div className="w-6 flex items-center justify-end shrink-0"><Undo2 className="w-3.5 h-3.5 opacity-0 group-hover:opacity-75 transition-opacity" /></div>
           </a>
