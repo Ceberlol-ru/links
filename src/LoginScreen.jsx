@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Lock, Sun, Moon, AlertCircle } from "lucide-react";
+import { YukkiLogo, WebzaimLogo } from "./icons";
 
 export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   const [pass, setPass] = useState("");
@@ -24,20 +25,20 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   };
 
   return (
-    <div className={"min-h-screen flex flex-col items-center justify-center px-4 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-100 text-slate-900")}>
+    <div className={"min-h-screen flex flex-col items-center justify-center px-4 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-200/80 text-slate-900")}>
       <div className="w-full max-w-[400px]">
         <div className="flex justify-end mb-3">
-          <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50")}>
+          <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}>
             {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
           </button>
         </div>
-        <div className={"rounded-2xl border p-6 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
-          <div className="flex items-center justify-center gap-2 mb-5">
-            <span className="w-9 h-9 rounded-xl bg-[#F4485E] text-white font-bold text-lg flex items-center justify-center">Ю</span>
-            <span className="w-9 h-9 rounded-xl bg-[#2094C8] text-white font-bold text-lg flex items-center justify-center">В</span>
+        <div className={"rounded-2xl border p-6 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-300")}>
+          <div className="flex items-center justify-center gap-2.5 mb-5">
+            <YukkiLogo className="w-10 h-10 rounded-xl" />
+            <WebzaimLogo className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700" />
           </div>
           <h1 className="text-xl font-bold text-center mb-1">Ссылки для руководителей</h1>
-          <p className={"text-xs text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Вебзайм</p>
+          <p className={"text-xs font-semibold text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • ВЕБЗАЙМ</p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-slate-700")}>Пароль доступа</label>
