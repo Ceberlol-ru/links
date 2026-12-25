@@ -146,7 +146,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
               <input type="url" value={linkForm.url} onChange={(e) => setLinkForm({ ...linkForm, url: e.target.value })} placeholder="URL ссылки (https://...)" className={inputCls} />
             </div>
             {linkForm.mode === "double" && (
-              <div className={"p-2.5 rounded-lg border space-y-2 " + (dark ? "border-slate-800 bg-slate-900/60" : "border-slate-200 bg-white")}>
+              <div className={"mt-4 p-2.5 rounded-lg border-2 space-y-2 " + (dark ? "border-slate-800 bg-slate-900/60" : "border-slate-200 bg-white")}>
                 <div className="text-[11px] font-bold opacity-75">Правая часть кнопки (2-й бренд)</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {Object.values(BRANDS).map((b) => (

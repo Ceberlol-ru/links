@@ -141,9 +141,10 @@ export default function App() {
                   if (lnk.mode === "double") {
                     const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim;
                     const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor);
+                    const cardBase = dark ? "bg-slate-900 border-slate-800 hover:border-slate-700" : "bg-white border-slate-200 hover:border-slate-300";
                     return (
-                      <div key={lnk.id} className={"relative flex items-stretch rounded-2xl border overflow-hidden " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
-                        <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className={"flex-1 min-w-0 flex items-center gap-3 p-3.5 pr-5 transition-colors " + (dark ? "hover:bg-slate-800/80" : "hover:bg-slate-50")}>
+                      <div key={lnk.id} className="relative flex items-stretch gap-2">
+                        <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className={"flex-1 min-w-0 flex items-center gap-3 p-3.5 pr-6 rounded-l-2xl border transition-colors " + cardBase}>
                           <div style={{ backgroundColor: c1 }} className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">
                             <DynamicIcon name={lnk.icon} className="w-5 h-5" />
                           </div>
@@ -155,12 +156,21 @@ export default function App() {
                             {lnk.subtitle && <p className={"text-xs mt-0.5 truncate " + (dark ? "text-slate-400" : "text-slate-500")}>{lnk.subtitle}</p>}
                           </div>
                         </a>
-                        <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)", marginLeft: "-10px", borderLeft: "2px solid " + c2 }} className={"w-[138px] shrink-0 flex items-center justify-between gap-1.5 py-3.5 pl-6 pr-3.5 transition-colors " + (dark ? "bg-slate-800/40 hover:bg-slate-800" : "bg-slate-50 hover:bg-slate-100")}>
-                          <span style={{ color: c2 }} className="text-xs font-extrabold tracking-wide truncate">{b2.label}</span>
-                          <ExternalLink className="w-4 h-4 opacity-50 shrink-0" />
+                        <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)", marginLeft: "-8px" }} className={"flex-1 min-w-0 flex items-center gap-3 p-3.5 pl-6 rounded-r-2xl border transition-colors " + cardBase}>
+                          <div style={{ backgroundColor: c2 }} className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">
+                            <DynamicIcon name={lnk.icon} className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-semibold text-sm truncate">{lnk.title}</span>
+                              <span style={{ color: c2, borderColor: c2 + "55", backgroundColor: c2 + "18" }} className="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0">{b2.label}</span>
+                            </div>
+                            {lnk.subtitle && <p className={"text-xs mt-0.5 truncate " + (dark ? "text-slate-400" : "text-slate-500")}>{lnk.subtitle}</p>}
+                          </div>
+                          <ExternalLink className="w-4 h-4 opacity-40 shrink-0" />
                         </a>
                         {adminOpen && (
-                          <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className="absolute top-1.5 right-1.5 z-10 p-1.5 rounded-lg bg-slate-900/80 text-[#38BDF8] hover:bg-slate-900 cursor-pointer">
+                          <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className="absolute -top-2 -right-2 z-10 p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[#38BDF8] hover:bg-slate-800 cursor-pointer">
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                         )}
