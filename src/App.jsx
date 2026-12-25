@@ -125,7 +125,6 @@ export default function App() {
         <header className="flex items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setSuggestOpen(true)} className={"px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}><Plus className="w-3.5 h-3.5 text-[#2094C8]" /> Добавить ссылку</button>
               <YukkiLogo className="w-8 h-8 rounded-lg" />
               <WebzaimLogo className="w-8 h-8 rounded-lg" />
             </div>
@@ -135,6 +134,7 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setSuggestOpen(true)} className={"px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}><Plus className="w-3.5 h-3.5 text-[#2094C8]" /> Добавить ссылку</button>
             {adminOpen && <button type="button" onClick={() => setAdminOpen(false)} title="Закрыть админку" className="p-2 rounded-lg border bg-[#2094C8] text-white border-[#2094C8] cursor-pointer"><Shield className="w-4 h-4" /></button>}
             <button type="button" onClick={() => setDark(!dark)} className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-300 text-slate-700")}>{dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}</button>
             <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); setSession(null); setAdminOpen(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
