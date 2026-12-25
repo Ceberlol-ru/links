@@ -166,8 +166,8 @@ export default function App() {
         <main className="space-y-5">
           {filteredGroups.map((grp) => (
             <section key={grp.id}>
-              <h2 className={"text-xs font-bold uppercase tracking-wider mb-3.5 px-1 " + (dark ? "text-slate-400" : "text-slate-600")}>{grp.title}</h2>
-              <div className="space-y-3.5">
+              <h2 className={"text-xs font-bold uppercase tracking-wider mb-2.5 px-1 " + (dark ? "text-slate-400" : "text-slate-600")}>{grp.title}</h2>
+              <div className="space-y-2.5">
                 {grp.items.map((lnk) => {
                   const b1 = BRANDS[lnk.brand] || BRANDS.common; const c1 = getBrandColor(lnk.brand, lnk.color, lnk.tone); const t1 = getTextColor(lnk.brand, lnk.textColor, c1);
                   const ctrlBtnCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
@@ -184,29 +184,26 @@ export default function App() {
                     const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
                     const b3 = BRANDS[lnk.thirdBrand || "akdm"] || BRANDS.akdm; const c3 = getBrandColor(lnk.thirdBrand || "akdm", lnk.thirdColor, lnk.thirdTone); const t3 = getTextColor(lnk.thirdBrand || "akdm", lnk.thirdTextColor, c3);
                     return (
-                      <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
+                      <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
                         <div className="flex-1 min-w-0 flex items-stretch gap-2">
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3 pr-5 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-xs truncate">{lnk.title}</span><span style={{ backgroundColor: t1 + "24", color: t1 }} className="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">{b1.label}</span></div>{lnk.subtitle && <p style={{ color: t1 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
                               <button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b2.label}</span>
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-5 border-y border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-xs truncate">{lnk.title}</span><span style={{ backgroundColor: t1 + "24", color: t1 }} className="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">{b1.label}</span></div>{lnk.subtitle && <p style={{ color: t2 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
                               <button type="button" onClick={(e) => copyCardUrl(e, lnk.secondUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t2, backgroundColor: t2 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.secondUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.thirdBrand || "akdm")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b3.label}</span>
                             <a href={lnk.thirdUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c3, color: t3, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 pl-5 pr-3 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t3 + "22", color: t3 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t3 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-xs truncate">{lnk.title}</span><span style={{ backgroundColor: t1 + "24", color: t1 }} className="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">{b1.label}</span></div>{lnk.subtitle && <p style={{ color: t3 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
                               <button type="button" onClick={(e) => copyCardUrl(e, lnk.thirdUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t3, backgroundColor: t3 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.thirdUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
@@ -218,10 +215,9 @@ export default function App() {
                   if (lnk.mode === "double") {
                     const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
                     return (
-                      <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
+                      <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
                         <div className="flex-1 min-w-0 flex items-stretch gap-2">
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-5 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -229,7 +225,6 @@ export default function App() {
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b2.label}</span>
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -243,12 +238,11 @@ export default function App() {
                   }
                   const hCls = "transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5";
                   return (
-                    <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
+                    <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
                       <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1 }} className={"relative flex-1 min-w-0 group flex items-center gap-3 py-2.5 px-3.5 rounded-xl border border-black/15 " + hCls}>
-                        <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                         <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                         <div className="flex-1 min-w-0 text-center">
-                          <div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
+                          <div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span><span style={{ backgroundColor: t1 + "24", color: t1 }} className="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0">{b1.label}</span>{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
                           {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 line-clamp-1">{lnk.subtitle}</p>}
                         </div>
                         <div className="w-8 flex items-center justify-end shrink-0"><button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button></div>
