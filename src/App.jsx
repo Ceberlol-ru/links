@@ -15,6 +15,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [brandFilter, setBrandFilter] = useState("all");
   const [adminOpen, setAdminOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState("");
@@ -111,12 +112,13 @@ export default function App() {
       const items = links.filter((l) => {
         if (l.groupId !== g.id) return false;
         if (l.hidden && (!adminOpen || previewMode)) return false;
+        if (brandFilter !== "all") { const m = l.mode || "single"; const arr = [l.brand, m !== "single" ? (l.secondBrand || "webzaim") : null, m === "triple" ? (l.thirdBrand || "akdm") : null]; if (!arr.includes(brandFilter) && !arr.includes("common")) return false; }
         if (!q) return true;
         return l.title.toLowerCase().includes(q) || (l.subtitle || "").toLowerCase().includes(q);
       });
       return { ...g, items };
     }).filter((g) => g.items.length > 0);
-  }, [session, query, adminOpen, previewMode]);
+  }, [session, query, brandFilter, adminOpen, previewMode]);
 
   if (!session) {
     return <LoginScreen onLogin={handleLogin} loading={loading} error={error} dark={dark} toggleDark={() => setDark(!dark)} />;
@@ -149,10 +151,17 @@ export default function App() {
 
         {adminOpen && !previewMode && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} />}
 
-        <div className="relative mb-5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-5">
+          <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Быстрый поиск по разделам и ссылкам..." className={"w-full pl-10 pr-9 py-2 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-900 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-white border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
           {query && <button type="button" onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>}
+          </div>
+          <div className={"flex items-center p-1 rounded-xl border shrink-0 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-300")}>
+            {[{ id: "all", label: "Все" }, { id: "yukki", label: "ЮККИ" }, { id: "webzaim", label: "ВЕБЗАЙМ" }, { id: "akdm", label: "АКДМ" }].map((f) => (
+              <button key={f.id} type="button" onClick={() => setBrandFilter(f.id)} className={"px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer " + (brandFilter === f.id ? (f.id === "yukki" ? "bg-[#F4485E] text-white" : "bg-[#2094C8] text-white") : "opacity-70 hover:opacity-100")}>{f.label}</button>
+            ))}
+          </div>
         </div>
         <main className="space-y-5">
           {filteredGroups.map((grp) => (
@@ -178,7 +187,7 @@ export default function App() {
                       <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
                         <div className="flex-1 min-w-0 flex items-stretch gap-2">
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b1.label}</span>
+                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3 pr-5 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -186,7 +195,7 @@ export default function App() {
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b2.label}</span>
+                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b2.label}</span>
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-5 border-y border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -194,7 +203,7 @@ export default function App() {
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.thirdBrand || "akdm")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b3.label}</span>
+                            <span style={getBrandBadgeStyle(lnk.thirdBrand || "akdm")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b3.label}</span>
                             <a href={lnk.thirdUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c3, color: t3, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 pl-5 pr-3 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t3 + "22", color: t3 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t3 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -212,7 +221,7 @@ export default function App() {
                       <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
                         <div className="flex-1 min-w-0 flex items-stretch gap-2">
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-5 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-md border leading-none">{b1.label}</span>
+                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-5 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -220,7 +229,7 @@ export default function App() {
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-md border leading-none">{b2.label}</span>
+                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b2.label}</span>
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
@@ -236,7 +245,7 @@ export default function App() {
                   return (
                     <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
                       <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1 }} className={"relative flex-1 min-w-0 group flex items-center gap-3 py-2.5 px-3.5 rounded-xl border border-black/15 " + hCls}>
-                        <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-md border leading-none">{b1.label}</span>
+                        <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-2 py-0.5 rounded-full leading-none ring-2 ring-slate-950">{b1.label}</span>
                         <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                         <div className="flex-1 min-w-0 text-center">
                           <div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>

@@ -26,9 +26,9 @@ export const BRANDS = {
 };
 
 export function getBrandBadgeStyle(brand) {
-  if (brand === "yukki") return { backgroundColor: "rgba(255, 228, 232, 0.92)", color: "#BE123C", borderColor: "rgba(244, 72, 94, 0.55)" };
-  if (brand === "webzaim" || brand === "akdm") return { backgroundColor: "rgba(224, 242, 254, 0.92)", color: "#0369A1", borderColor: "rgba(32, 148, 200, 0.55)" };
-  return { backgroundColor: "rgba(241, 245, 249, 0.92)", color: "#334155", borderColor: "rgba(100, 116, 139, 0.45)" };
+  if (brand === "yukki") return { backgroundColor: "#E11D48", color: "#FFFFFF" };
+  if (brand === "webzaim" || brand === "akdm") return { backgroundColor: "#0284C7", color: "#FFFFFF" };
+  return { backgroundColor: "#475569", color: "#FFFFFF" };
 }
 
 export function applyTone(hex, tone) {
