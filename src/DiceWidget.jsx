@@ -12,8 +12,8 @@ const PIPS = {
 function rollBoosted() {
   const r = Math.random();
   const base = Math.floor(Math.random() * 6) + 1;
-  if (r < 0.30) return [base, base, base];
-  if (r < 0.65) {
+  if (r < 0.20) return [base, base, base];
+  if (r < 0.45) {
     let other = Math.floor(Math.random() * 6) + 1;
     if (other === base) other = (base % 6) + 1;
     const arr = [base, base, other];

@@ -9,10 +9,7 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   useEffect(() => {
     const val = pass.trim();
     if (val.length < 6 || loading || val === lastTried.current) return;
-    const t = setTimeout(() => {
-      lastTried.current = val;
-      onLogin(val);
-    }, 300);
+    const t = setTimeout(() => { lastTried.current = val; onLogin(val); }, 300);
     return () => clearTimeout(t);
   }, [pass, loading, onLogin]);
 
@@ -25,7 +22,7 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   };
 
   return (
-    <div className={"min-h-screen flex flex-col items-center justify-center px-4 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-200/80 text-slate-900")}>
+    <div className={"min-h-screen flex flex-col items-center justify-center px-4 pb-10 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-200/80 text-slate-900")}>
       <div className="w-full max-w-[400px]">
         <div className="flex justify-end mb-3">
           <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}>
@@ -35,7 +32,7 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
         <div className={"rounded-2xl border p-6 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-300")}>
           <div className="flex items-center justify-center gap-2.5 mb-5">
             <YukkiLogo className="w-10 h-10 rounded-xl" />
-            <WebzaimLogo className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700" />
+            <WebzaimLogo className="w-10 h-10 rounded-xl" />
           </div>
           <h1 className="text-xl font-bold text-center mb-1">Ссылки для руководителей</h1>
           <p className={"text-xs font-semibold text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • ВЕБЗАЙМ</p>
@@ -56,7 +53,20 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
             )}
           </form>
         </div>
+        <div className="mt-3 space-y-2.5">
+          <a href="https://taplink.cc/ykky" style={{ backgroundColor: "#F4485E" }} className="flex items-center gap-3 p-2.5 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
+            <YukkiLogo className="w-8 h-8 rounded-lg shrink-0" />
+            <span className="flex-1 text-center text-sm font-semibold">Вернуться в Taplink ЮККИ</span>
+            <div className="w-8 shrink-0" />
+          </a>
+          <a href="https://taplink.cc/web.zaim" style={{ backgroundColor: "#2094C8" }} className="flex items-center gap-3 p-2.5 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
+            <WebzaimLogo className="w-8 h-8 rounded-lg shrink-0" />
+            <span className="flex-1 text-center text-sm font-semibold">Вернуться в Taplink ВЕБЗАЙМ</span>
+            <div className="w-8 shrink-0" />
+          </a>
+        </div>
       </div>
+      <div className={"fixed bottom-3 left-4 text-[11px] select-none " + (dark ? "text-slate-500" : "text-slate-500")}>Создал и редактирует: Григорьев Сергей</div>
     </div>
   );
 }

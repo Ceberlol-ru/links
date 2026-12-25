@@ -106,7 +106,7 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5">
               <YukkiLogo className="w-8 h-8 rounded-lg" />
-              <WebzaimLogo className="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700" />
+              <WebzaimLogo className="w-8 h-8 rounded-lg" />
             </div>
             <div>
               <h1 className="text-base font-bold leading-tight">Ссылки для руководителей</h1>
@@ -194,6 +194,7 @@ export default function App() {
           {filteredGroups.length === 0 && <div className="text-center py-10 text-sm opacity-60">Ничего не найдено</div>}
         </main>
       </div>
+      <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-500" : "text-slate-500")}>Создал и редактирует: Григорьев Сергей</div>
       <DiceWidget dark={dark} />
     </div>
   );
