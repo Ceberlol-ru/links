@@ -5,8 +5,8 @@ import { ICON_NAMES, DynamicIcon } from "./icons";
 
 const EMPTY_FORM = {
   mode: "single", hidden: false, groupId: "", brand: "yukki", color: "#F4485E", tone: 85, textColor: "#FFFFFF",
-  title: "", subtitle: "", url: "https://", icon: "BarChart3",
-  secondBrand: "webzaim", secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: "https://"
+  title: "", subtitle: "", url: "", icon: "BarChart3",
+  secondBrand: "webzaim", secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: ""
 };
 
 export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit, suggestions = [], onDeleteSuggestion }) {
@@ -44,14 +44,14 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
       mode: lnk.mode || "single", hidden: Boolean(lnk.hidden),
       color: c1, tone: typeof lnk.tone === "number" ? lnk.tone : 85, textColor: getTextColor(lnk.brand, lnk.textColor, c1),
       secondBrand: b2, secondColor: c2, secondTone: typeof lnk.secondTone === "number" ? lnk.secondTone : 85, secondTextColor: getTextColor(b2, lnk.secondTextColor, c2),
-      secondUrl: lnk.secondUrl || "https://"
+      secondUrl: lnk.secondUrl || ""
     });
   };
 
   const applySuggestion = (s) => {
     const b = BRANDS[s.brand] || BRANDS.common;
     setEditingLinkId("NEW");
-    setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, color: b.defaultColor, textColor: b.defaultTextColor, title: s.title || "", subtitle: s.comment || "", url: s.url || "https://" });
+    setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, color: b.defaultColor, textColor: b.defaultTextColor, title: s.title || "", subtitle: s.comment || "", url: s.url || "" });
     setSugOpen(false);
   };
   const saveLinkForm = () => {
