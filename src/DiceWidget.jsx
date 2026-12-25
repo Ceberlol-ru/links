@@ -62,7 +62,7 @@ export function DiceWidget({ dark }) {
   ];
 
   return (
-    <div className="fixed bottom-4 right-4 z-30 flex flex-col items-end select-none">
+    <div className="fixed bottom-4 right-4 z-30 flex flex-col items-center select-none">
       {badge && (
         <div className={"mb-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border " + ((badge === "Хет-трик!" || badge === "Нихуя себе") ? "bg-[#F4485E] text-white border-[#F4485E]" : "bg-[#2094C8] text-white border-[#2094C8]")}>
           {badge}

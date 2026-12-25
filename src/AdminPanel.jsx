@@ -18,6 +18,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
   const [copiedId, setCopiedId] = useState("");
+  const [confirmDelId, setConfirmDelId] = useState("");
   const copySugUrl = (id, url) => { navigator.clipboard.writeText(url); setCopiedId(id); setTimeout(() => setCopiedId(""), 1500); };
   const [linkForm, setLinkForm] = useState(EMPTY_FORM);
 
@@ -108,7 +109,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
                 {s.comment && <div className="opacity-75 italic">«{s.comment}»</div>}
                 <div className="flex justify-end gap-1.5 pt-1">
                   <button type="button" onClick={() => applySuggestion(s)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium cursor-pointer">В форму</button>
-                  <button type="button" onClick={() => onDeleteSuggestion && onDeleteSuggestion(s.id)} className="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-medium cursor-pointer">Удалить</button>
+                  <button type="button" onClick={() => { if (confirmDelId === s.id) { setConfirmDelId(""); onDeleteSuggestion && onDeleteSuggestion(s.id); } else { setConfirmDelId(s.id); setTimeout(() => setConfirmDelId((cur) => cur === s.id ? "" : cur), 3000); } }} className={"px-2 py-1 rounded font-medium cursor-pointer " + (confirmDelId === s.id ? "bg-rose-600 text-white" : "bg-rose-500/15 text-rose-500")}>{confirmDelId === s.id ? "Точно удалить?" : "Удалить"}</button>
                 </div>
               </div>
             );
