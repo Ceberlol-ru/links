@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X } from "lucide-react";
 import { BRANDS, callPortalApi } from "./api";
 import { DynamicIcon } from "./icons";
 import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
 
-const SESSION_KEY = "exec_portal_session_v1";
+const SESSION_KEY = "exec_portal_session_v2";
 
 export default function App() {
   const [dark, setDark] = useState(() => localStorage.getItem("exec_theme") === "dark");
@@ -16,9 +16,6 @@ export default function App() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
-  const [adminPromptOpen, setAdminPromptOpen] = useState(false);
-  const [adminPassInput, setAdminPassInput] = useState("");
-  const [adminError, setAdminError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -28,57 +25,49 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
-    let buf = "";
+    let codes = [];
+    const target = ["KeyA", "KeyD", "KeyM", "KeyI", "KeyN", "KeyN"];
     const onKey = (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key && e.key.length === 1) {
-        buf = (buf + e.key.toLowerCase()).slice(-5);
-        if (buf === "admin") {
-          buf = "";
-          if (session.role === "admin") setAdminOpen(true);
-          else { setAdminError(""); setAdminPassInput(""); setAdminPromptOpen(true); }
-        }
+      if (!e.code) return;
+      codes = codes.concat(e.code).slice(-6);
+      if (codes.length === 6 && codes.every((c, i) => c === target[i])) {
+        codes = [];
+        setAdminOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [session]);
 
-  const handleLogin = async (password) => {
+  const handleLogin = useCallback(async (password) => {
     setLoading(true); setError("");
     try {
       const res = await callPortalApi({ action: "login", password });
-      const next = { role: res.role, data: res.data, adminPassword: res.role === "admin" ? password : "", userPassword: res.userPassword || password };
+      const next = { data: res.data, userPassword: res.userPassword || password };
       setSession(next);
       localStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      if (res.role === "admin") setAdminOpen(true);
-    } catch (err) { setError(err.message || "Ошибка входа"); } finally { setLoading(false); }
-  };
-
-  const handleAdminAuth = async (e) => {
-    e.preventDefault();
-    if (!adminPassInput.trim() || loading) return;
-    setLoading(true); setAdminError("");
-    try {
-      const res = await callPortalApi({ action: "admin_auth", adminPassword: adminPassInput.trim() });
-      const next = { role: "admin", data: res.data, adminPassword: adminPassInput.trim(), userPassword: res.userPassword || "" };
-      setSession(next);
-      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      setAdminPromptOpen(false);
-      setAdminOpen(true);
-    } catch (err) { setAdminError(err.message || "Неверный пароль"); } finally { setLoading(false); }
-  };
+    } catch (err) {
+      setError(err.message || "Похоже ты не ноунейм - закрой вкладку");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const handleSaveData = async (nextData, nextUserPass) => {
     setSaving(true);
     try {
-      await callPortalApi({ action: "save", adminPassword: session.adminPassword, data: nextData, newUserPassword: nextUserPass });
+      await callPortalApi({ action: "save", authPassword: session.userPassword, data: nextData, newUserPassword: nextUserPass });
       const updated = { ...session, data: nextData, userPassword: nextUserPass || session.userPassword };
       setSession(updated);
       localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
       setAdminOpen(false);
-    } catch (err) { alert(err.message || "Ошибка сохранения"); } finally { setSaving(false); }
+    } catch (err) {
+      alert(err.message || "Ошибка сохранения");
+    } finally {
+      setSaving(false);
+    }
   };
   const filteredGroups = useMemo(() => {
     if (!session || !session.data) return [];
@@ -105,13 +94,13 @@ export default function App() {
               <span className="w-8 h-8 rounded-lg bg-[#2094C8] text-white font-bold text-sm flex items-center justify-center">В</span>
             </div>
             <div>
-              <h1 className="text-base font-bold leading-tight">Портал руководителей</h1>
-              <p className={"text-[11px] " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Финтехпартнёр / Вебзайм</p>
+              <h1 className="text-base font-bold leading-tight">Ссылки для руководителей</h1>
+              <p className={"text-[11px] " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Вебзайм</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            {session.role === "admin" && (
-              <button type="button" onClick={() => setAdminOpen(!adminOpen)} title="Админка" className={"p-2 rounded-lg border cursor-pointer " + (adminOpen ? "bg-[#2094C8] text-white border-[#2094C8]" : (dark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-200 text-slate-700"))}>
+            {adminOpen && (
+              <button type="button" onClick={() => setAdminOpen(false)} title="Закрыть админку" className="p-2 rounded-lg border bg-[#2094C8] text-white border-[#2094C8] cursor-pointer">
                 <Shield className="w-4 h-4" />
               </button>
             )}
@@ -123,17 +112,7 @@ export default function App() {
             </button>
           </div>
         </header>
-
-        {adminPromptOpen && (
-          <form onSubmit={handleAdminAuth} className={"rounded-xl border p-3.5 mb-5 flex items-center gap-2 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
-            <input type="password" value={adminPassInput} onChange={(e) => setAdminPassInput(e.target.value)} placeholder="Мастер-пароль админа" autoFocus className={"flex-1 px-3 py-1.5 rounded-lg border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white" : "bg-slate-50 border-slate-300")} />
-            <button type="submit" disabled={loading} className="px-3 py-1.5 rounded-lg bg-[#2094C8] text-white text-xs font-medium cursor-pointer">Войти</button>
-            <button type="button" onClick={() => setAdminPromptOpen(false)} className="p-1.5 opacity-60"><X className="w-4 h-4" /></button>
-            {adminError && <span className="text-xs text-rose-500">{adminError}</span>}
-          </form>
-        )}
-
-        {adminOpen && session.role === "admin" && (
+        {adminOpen && (
           <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} />
         )}
 

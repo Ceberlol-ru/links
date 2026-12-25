@@ -1,13 +1,26 @@
-import React, { useState } from "react";
-import { Lock, ArrowRight, Sun, Moon, AlertCircle } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Lock, Sun, Moon, AlertCircle } from "lucide-react";
 
 export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   const [pass, setPass] = useState("");
+  const lastTried = useRef("");
+
+  useEffect(() => {
+    const val = pass.trim();
+    if (val.length < 6 || loading || val === lastTried.current) return;
+    const t = setTimeout(() => {
+      lastTried.current = val;
+      onLogin(val);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [pass, loading, onLogin]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!pass.trim() || loading) return;
-    onLogin(pass.trim());
+    const val = pass.trim();
+    if (!val || loading) return;
+    lastTried.current = val;
+    onLogin(val);
   };
 
   return (
@@ -23,26 +36,23 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
             <span className="w-9 h-9 rounded-xl bg-[#F4485E] text-white font-bold text-lg flex items-center justify-center">Ю</span>
             <span className="w-9 h-9 rounded-xl bg-[#2094C8] text-white font-bold text-lg flex items-center justify-center">В</span>
           </div>
-          <h1 className="text-xl font-bold text-center mb-1">Портал руководителей</h1>
-          <p className={"text-xs text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Финтехпартнёр / Вебзайм</p>
+          <h1 className="text-xl font-bold text-center mb-1">Ссылки для руководителей</h1>
+          <p className={"text-xs text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • Вебзайм</p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-slate-700")}>Пароль доступа</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
+                <input type="password" value={pass} onChange={(e) => { setPass(e.target.value); if (e.target.value.trim() !== lastTried.current) lastTried.current = ""; }} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
               </div>
             </div>
+            {loading && <p className="text-xs text-center opacity-70">Проверка пароля...</p>}
             {error && (
               <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
-            <button type="submit" disabled={loading || !pass.trim()} className="w-full py-2.5 px-4 rounded-xl bg-[#2094C8] hover:bg-[#1b7fa9] disabled:opacity-50 text-white font-medium text-sm flex items-center justify-center gap-2 cursor-pointer">
-              <span>{loading ? "Проверка..." : "Войти"}</span>
-              {!loading && <ArrowRight className="w-4 h-4" />}
-            </button>
           </form>
         </div>
       </div>
