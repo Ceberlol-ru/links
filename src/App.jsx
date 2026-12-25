@@ -4,6 +4,7 @@ import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi 
 import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
+import { DiceWidget } from "./DiceWidget";
 
 const SESSION_KEY = "exec_portal_session_v2";
 
@@ -193,6 +194,7 @@ export default function App() {
           {filteredGroups.length === 0 && <div className="text-center py-10 text-sm opacity-60">Ничего не найдено</div>}
         </main>
       </div>
+      <DiceWidget dark={dark} />
     </div>
   );
 }
