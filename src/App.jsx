@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2, EyeOff } from "lucide-react";
+import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import { BRANDS, getBrandColor, getTextColor, callPortalApi } from "./api";
 import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
@@ -9,9 +9,7 @@ const SESSION_KEY = "exec_portal_session_v2";
 
 export default function App() {
   const [dark, setDark] = useState(() => localStorage.getItem("exec_theme") === "dark");
-  const [session, setSession] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
-  });
+  const [session, setSession] = useState(() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -19,10 +17,7 @@ export default function App() {
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    localStorage.setItem("exec_theme", dark ? "dark" : "light");
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+  useEffect(() => { localStorage.setItem("exec_theme", dark ? "dark" : "light"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
 
   useEffect(() => {
     if (!session) return;
@@ -55,6 +50,31 @@ export default function App() {
       const updated = { ...session, data: nextData, userPassword: nextUserPass || session.userPassword };
       setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
     } catch (err) { alert(err.message || "Ошибка сохранения"); } finally { setSaving(false); }
+  };
+
+  const moveCardInGroup = (e, lnk, dir) => {
+    e.preventDefault(); e.stopPropagation();
+    const all = (session.data.links || []).slice();
+    const sameGroupIdxs = [];
+    all.forEach((item, idx) => { if (item.groupId === lnk.groupId) sameGroupIdxs.push(idx); });
+    const pos = sameGroupIdxs.indexOf(all.findIndex((x) => x.id === lnk.id));
+    const targetPos = pos + dir;
+    if (pos === -1 || targetPos < 0 || targetPos >= sameGroupIdxs.length) return;
+    const i1 = sameGroupIdxs[pos]; const i2 = sameGroupIdxs[targetPos];
+    const tmp = all[i1]; all[i1] = all[i2]; all[i2] = tmp;
+    handleSaveData({ ...session.data, links: all }, session.userPassword);
+  };
+
+  const toggleCardHidden = (e, lnk) => {
+    e.preventDefault(); e.stopPropagation();
+    const nextLinks = (session.data.links || []).map((x) => x.id === lnk.id ? { ...x, hidden: !x.hidden } : x);
+    handleSaveData({ ...session.data, links: nextLinks }, session.userPassword);
+  };
+
+  const deleteCard = (e, lnk) => {
+    e.preventDefault(); e.stopPropagation();
+    const nextLinks = (session.data.links || []).filter((x) => x.id !== lnk.id);
+    handleSaveData({ ...session.data, links: nextLinks }, session.userPassword);
   };
 
   const openCardEdit = (e, lnk) => { e.preventDefault(); e.stopPropagation(); setAdminOpen(true); setExternalEditLink(lnk); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -114,41 +134,54 @@ export default function App() {
               <h2 className={"text-xs font-bold uppercase tracking-wider mb-2 px-1 " + (dark ? "text-slate-400" : "text-slate-600")}>{grp.title}</h2>
               <div className="space-y-2">
                 {grp.items.map((lnk) => {
-                  const b1 = BRANDS[lnk.brand] || BRANDS.common; const c1 = getBrandColor(lnk.brand, lnk.color); const t1 = getTextColor(lnk.brand, lnk.textColor, c1);
-                  const editBtnCls = dark ? "bg-slate-900/90 border-slate-700 text-[#38BDF8] hover:bg-slate-800" : "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100";
+                  const b1 = BRANDS[lnk.brand] || BRANDS.common; const c1 = getBrandColor(lnk.brand, lnk.color, lnk.tone); const t1 = getTextColor(lnk.brand, lnk.textColor, c1);
+                  const ctrlBtnCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
+                  const adminControls = adminOpen && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} title="Вверх" className={ctrlBtnCls}><ArrowUp className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} title="Вниз" className={ctrlBtnCls}><ArrowDown className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={(e) => toggleCardHidden(e, lnk)} title={lnk.hidden ? "Показать" : "Скрыть"} className={ctrlBtnCls}>{lnk.hidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5" />}</button>
+                      <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className={ctrlBtnCls}><Edit2 className="w-3.5 h-3.5 text-[#2094C8]" /></button>
+                      <button type="button" onClick={(e) => deleteCard(e, lnk)} title="Удалить" className={ctrlBtnCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button>
+                    </div>
+                  );
                   if (lnk.mode === "double") {
-                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
+                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
                     return (
-                      <div key={lnk.id} className={"relative flex items-stretch gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
-                        <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="flex-1 min-w-0 flex items-center gap-2.5 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/10 hover:opacity-95 transition-opacity">
-                          <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span><span style={{ borderColor: t1 + "44", backgroundColor: t1 + "1A", color: t1 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span></div>
-                            {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}
-                          </div>
-                        </a>
-                        <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)", marginLeft: "-8px" }} className="flex-1 min-w-0 flex items-center gap-2.5 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/10 hover:opacity-95 transition-opacity">
-                          <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span><span style={{ borderColor: t2 + "44", backgroundColor: t2 + "1A", color: t2 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b2.label}</span></div>
-                            {lnk.subtitle && <p style={{ color: t2 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}
-                          </div>
-                          <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />
-                        </a>
-                        {adminOpen && <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className={"absolute -top-2 -right-2 z-10 p-1.5 rounded-lg border cursor-pointer " + editBtnCls}><Edit2 className="w-3.5 h-3.5" /></button>}
+                      <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
+                        <div className="flex-1 min-w-0 flex items-stretch gap-2">
+                          <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="flex-1 min-w-0 flex items-center gap-2.5 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/10 hover:opacity-95 transition-opacity">
+                            <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span><span style={{ borderColor: t1 + "44", backgroundColor: t1 + "1A", color: t1 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span></div>
+                              {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}
+                            </div>
+                          </a>
+                          <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)", marginLeft: "-8px" }} className="flex-1 min-w-0 flex items-center gap-2.5 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/10 hover:opacity-95 transition-opacity">
+                            <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span><span style={{ borderColor: t2 + "44", backgroundColor: t2 + "1A", color: t2 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b2.label}</span></div>
+                              {lnk.subtitle && <p style={{ color: t2 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}
+                            </div>
+                            <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />
+                          </a>
+                        </div>
+                        {adminControls}
                       </div>
                     );
                   }
                   return (
-                    <a key={lnk.id} href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1 }} className={"group flex items-center gap-3 py-2.5 px-3.5 rounded-xl border border-black/10 hover:opacity-95 transition-opacity " + (lnk.hidden ? "opacity-60" : "")}>
-                      <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.brand !== "common" && <span style={{ borderColor: t1 + "44", backgroundColor: t1 + "1A", color: t1 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span>}{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
-                        {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 line-clamp-1">{lnk.subtitle}</p>}
-                      </div>
-                      {adminOpen && <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className={"p-1.5 rounded-lg border cursor-pointer shrink-0 " + editBtnCls}><Edit2 className="w-3.5 h-3.5" /></button>}
-                      <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />
-                    </a>
+                    <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
+                      <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1 }} className="flex-1 min-w-0 group flex items-center gap-3 py-2.5 px-3.5 rounded-xl border border-black/10 hover:opacity-95 transition-opacity">
+                        <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.brand !== "common" && <span style={{ borderColor: t1 + "44", backgroundColor: t1 + "1A", color: t1 }} className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span>}{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
+                          {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 line-clamp-1">{lnk.subtitle}</p>}
+                        </div>
+                        <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />
+                      </a>
+                      {adminControls}
+                    </div>
                   );
                 })}
               </div>

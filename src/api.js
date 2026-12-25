@@ -24,9 +24,21 @@ export const BRANDS = {
   common: { id: "common", label: "ОБЩАЯ", badge: "О", defaultColor: "#334155", defaultTextColor: "#FFFFFF" }
 };
 
-export function getBrandColor(brand, customColor) {
-  if (customColor && /^#[0-9A-Fa-f]{6}$/.test(customColor)) return customColor;
-  return (BRANDS[brand] && BRANDS[brand].defaultColor) || "#334155";
+export function applyTone(hex, tone) {
+  const clean = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#334155";
+  const t = typeof tone === "number" ? Math.max(20, Math.min(100, tone)) : 100;
+  if (t === 100) return clean;
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  const mix = (ch) => Math.round(ch * (t / 100) + 30 * (1 - t / 100));
+  const toHex = (n) => n.toString(16).padStart(2, "0");
+  return "#" + toHex(mix(r)) + toHex(mix(g)) + toHex(mix(b));
+}
+
+export function getBrandColor(brand, customColor, tone) {
+  const base = (customColor && /^#[0-9A-Fa-f]{6}$/.test(customColor)) ? customColor : ((BRANDS[brand] && BRANDS[brand].defaultColor) || "#334155");
+  return applyTone(base, tone);
 }
 
 export function getTextColor(brand, customTextColor, bgColor) {
