@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight } from "lucide-react";
 import { BRANDS, COLOR_PRESETS, TEXT_COLOR_PRESETS, getBrandColor, getTextColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
@@ -9,11 +9,12 @@ const EMPTY_FORM = {
   secondBrand: "webzaim", secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: "https://"
 };
 
-export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit }) {
+export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit, suggestions = [], onDeleteSuggestion }) {
   const [groups, setGroups] = useState(data.groups || []);
   const [newUserPass, setNewUserPass] = useState(userPassword || "");
   const [newGroupTitle, setNewGroupTitle] = useState("");
   const [editingLinkId, setEditingLinkId] = useState(null);
+  const [sugOpen, setSugOpen] = useState(false);
   const [linkForm, setLinkForm] = useState(EMPTY_FORM);
 
   useEffect(() => { setGroups(data.groups || []); }, [data.groups]);
@@ -44,6 +45,12 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
     });
   };
 
+  const applySuggestion = (s) => {
+    const b = BRANDS[s.brand] || BRANDS.common;
+    setEditingLinkId("NEW");
+    setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, color: b.defaultColor, textColor: b.defaultTextColor, title: s.title || "", subtitle: s.comment || "", url: s.url || "https://" });
+    setSugOpen(false);
+  };
   const saveLinkForm = () => {
     if (!linkForm.title.trim() || !linkForm.url.trim()) return;
     const clean = { ...linkForm, title: linkForm.title.trim(), subtitle: (linkForm.subtitle || "").trim(), url: linkForm.url.trim(), secondUrl: (linkForm.secondUrl || "").trim() };
@@ -68,9 +75,34 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
         <div className="flex gap-2"><input type="text" value={newGroupTitle} onChange={(e) => setNewGroupTitle(e.target.value)} placeholder="Новый раздел..." className={inputCls} /><button type="button" onClick={addGroup} className="px-3 py-2 rounded-lg bg-[#2094C8] text-white text-xs font-medium flex items-center gap-1 shrink-0 cursor-pointer"><FolderPlus className="w-3.5 h-3.5" /> Добавить</button></div>
       </div>
       <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-        <span className="text-xs opacity-75">Редактирование и порядок кнопок — прямо на карточках ниже</span>
+        <button type="button" onClick={() => setSugOpen(!sugOpen)} className={"relative px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (sugOpen ? "bg-[#2094C8] text-white border-[#2094C8]" : (dark ? "border-slate-700 bg-slate-950" : "border-slate-300 bg-slate-50"))}>
+          <Inbox className="w-3.5 h-3.5" /> Предложения
+          {suggestions.length > 0 && <span className="px-1.5 py-0.5 rounded-full bg-[#F4485E] text-white text-[10px] font-extrabold leading-none">{suggestions.length}</span>}
+        </button>
         {groups.length > 0 && <button type="button" onClick={() => startNewLink(groups[0].id)} className="px-3 py-1.5 rounded-lg bg-[#F4485E] text-white text-xs font-medium flex items-center gap-1 cursor-pointer shrink-0"><Plus className="w-3.5 h-3.5" /> Новая ссылка</button>}
       </div>
+      {sugOpen && (
+        <div className={"mt-3 p-3 rounded-xl border space-y-2 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
+          <div className="text-xs font-bold">Поступившие предложения ({suggestions.length})</div>
+          {suggestions.length === 0 ? <div className="text-xs opacity-60 py-2">Новых предложений пока нет</div> : suggestions.map((s) => {
+            const b = BRANDS[s.brand] || BRANDS.common;
+            return (
+              <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({b.label})</span></div>
+                  <span className="text-[10px] opacity-50 shrink-0">{s.createdAt}</span>
+                </div>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#2094C8] hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
+                {s.comment && <div className="opacity-75 italic">«{s.comment}»</div>}
+                <div className="flex justify-end gap-1.5 pt-1">
+                  <button type="button" onClick={() => applySuggestion(s)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium cursor-pointer">В форму</button>
+                  <button type="button" onClick={() => onDeleteSuggestion && onDeleteSuggestion(s.id)} className="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-medium cursor-pointer">Удалить</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {editingLinkId && (
         <div className={"mt-3 p-3 rounded-xl border space-y-2.5 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
           <div className="flex items-center justify-between gap-2">

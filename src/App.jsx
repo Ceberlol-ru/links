@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
+import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi } from "./api";
 import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
+import { SuggestModal } from "./SuggestModal";
 import { DiceWidget } from "./DiceWidget";
 
 const SESSION_KEY = "exec_portal_session_v2";
@@ -17,6 +18,8 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggestSending, setSuggestSending] = useState(false);
 
   useEffect(() => { localStorage.setItem("exec_theme", dark ? "dark" : "light"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
 
@@ -39,7 +42,7 @@ export default function App() {
     setLoading(true); setError("");
     try {
       const res = await callPortalApi({ action: "login", password });
-      const next = { data: res.data, userPassword: res.userPassword || password };
+      const next = { data: res.data, userPassword: res.userPassword || password, suggestions: res.suggestions || [] };
       setSession(next); localStorage.setItem(SESSION_KEY, JSON.stringify(next));
     } catch (err) { setError(err.message || "Похоже ты не ноунейм - закрой вкладку"); } finally { setLoading(false); }
   }, []);
@@ -78,6 +81,23 @@ export default function App() {
     handleSaveData({ ...session.data, links: nextLinks }, session.userPassword);
   };
 
+  const handleSuggestSubmit = async (suggestion) => {
+    setSuggestSending(true);
+    try {
+      const res = await callPortalApi({ action: "suggest", authPassword: session.userPassword, suggestion });
+      const updated = { ...session, suggestions: res.suggestions || [] };
+      setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      return true;
+    } catch (err) { alert(err.message || "Ошибка отправки"); return false; } finally { setSuggestSending(false); }
+  };
+
+  const handleDeleteSuggestion = async (id) => {
+    try {
+      const res = await callPortalApi({ action: "delete_suggestion", authPassword: session.userPassword, id });
+      const updated = { ...session, suggestions: res.suggestions || [] };
+      setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+    } catch (err) { alert(err.message || "Ошибка удаления"); }
+  };
   const openCardEdit = (e, lnk) => { e.preventDefault(); e.stopPropagation(); setAdminOpen(true); setExternalEditLink(lnk); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const filteredGroups = useMemo(() => {
     if (!session || !session.data) return [];
@@ -105,6 +125,7 @@ export default function App() {
         <header className="flex items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setSuggestOpen(true)} className={"px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}><Plus className="w-3.5 h-3.5 text-[#2094C8]" /> Добавить ссылку</button>
               <YukkiLogo className="w-8 h-8 rounded-lg" />
               <WebzaimLogo className="w-8 h-8 rounded-lg" />
             </div>
@@ -122,7 +143,7 @@ export default function App() {
           </div>
         </header>
 
-        {adminOpen && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} />}
+        {adminOpen && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} />}
 
         <div className="relative mb-5">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -195,6 +216,7 @@ export default function App() {
         </main>
       </div>
       <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-400" : "text-slate-600")}>Создал и редактирует: Григорьев Сергей</div>
+      <SuggestModal open={suggestOpen} onClose={() => setSuggestOpen(false)} onSubmit={handleSuggestSubmit} sending={suggestSending} dark={dark} />
       <DiceWidget dark={dark} />
     </div>
   );
