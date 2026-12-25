@@ -16,6 +16,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   const [editingLinkId, setEditingLinkId] = useState(null);
   const [sugOpen, setSugOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
+  const [passOpen, setPassOpen] = useState(false);
   const [copiedId, setCopiedId] = useState("");
   const copySugUrl = (id, url) => { navigator.clipboard.writeText(url); setCopiedId(id); setTimeout(() => setCopiedId(""), 1500); };
   const [linkForm, setLinkForm] = useState(EMPTY_FORM);
@@ -71,7 +72,10 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
       </div>
-      <div className="mb-4"><label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5 opacity-80"><KeyRound className="w-3.5 h-3.5" /> Пароль входа для руководителей</label><input type="text" value={newUserPass} onChange={(e) => setNewUserPass(e.target.value)} className={inputCls} /></div>
+      <div className="mb-3 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <button type="button" onClick={() => setPassOpen(!passOpen)} className="w-full flex items-center justify-between text-xs font-semibold py-1 opacity-85 hover:opacity-100 cursor-pointer"><span className="flex items-center gap-1.5">{passOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />} <KeyRound className="w-3.5 h-3.5" /> Пароль входа для руководителей</span><span className="text-[11px] opacity-60">{passOpen ? "Скрыть" : "Показать"}</span></button>
+        {passOpen && <div className="mt-2"><input type="text" value={newUserPass} onChange={(e) => setNewUserPass(e.target.value)} className={inputCls} /></div>}
+      </div>
       <div className="mb-4">
         <button type="button" onClick={() => setGroupsOpen(!groupsOpen)} className="w-full flex items-center justify-between text-xs font-semibold py-1 opacity-85 hover:opacity-100 cursor-pointer"><span className="flex items-center gap-1.5">{groupsOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />} Разделы (группы) ({groups.length})</span><span className="text-[11px] opacity-60">{groupsOpen ? "Свернуть" : "Развернуть"}</span></button>
         {groupsOpen && <div className="mt-2"><div className="space-y-1.5 mb-2">{groups.map((g, idx) => (<div key={g.id} className={"flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm " + (dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-300")}><input type="text" value={g.title} onChange={(e) => setGroups(groups.map((x) => x.id === g.id ? { ...x, title: e.target.value } : x))} className="flex-1 bg-transparent outline-none text-sm font-medium" /><button type="button" onClick={() => setGroups(moveItem(groups, idx, -1))} className="p-1 opacity-70"><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={() => setGroups(moveItem(groups, idx, 1))} className="p-1 opacity-70"><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={() => removeGroup(g.id)} className="p-1 text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></div>))}</div>
