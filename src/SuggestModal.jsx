@@ -82,7 +82,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1 opacity-80">От кого (необязательно)</label>
-              <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Оставь имя, если появится вопрос по предложенной ссылке" className={inputCls} />
+              <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Оставь имя, если будут вопросы по ссылке" className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1 opacity-80">Комментарий (необязательно)</label>

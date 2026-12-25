@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy, ChevronDown, ChevronRight } from "lucide-react";
 import { BRANDS, COLOR_PRESETS, TEXT_COLOR_PRESETS, getBrandColor, getTextColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
@@ -15,6 +15,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   const [newGroupTitle, setNewGroupTitle] = useState("");
   const [editingLinkId, setEditingLinkId] = useState(null);
   const [sugOpen, setSugOpen] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [copiedId, setCopiedId] = useState("");
   const copySugUrl = (id, url) => { navigator.clipboard.writeText(url); setCopiedId(id); setTimeout(() => setCopiedId(""), 1500); };
   const [linkForm, setLinkForm] = useState(EMPTY_FORM);
@@ -72,9 +73,9 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
       </div>
       <div className="mb-4"><label className="flex items-center gap-1.5 text-xs font-semibold mb-1.5 opacity-80"><KeyRound className="w-3.5 h-3.5" /> Пароль входа для руководителей</label><input type="text" value={newUserPass} onChange={(e) => setNewUserPass(e.target.value)} className={inputCls} /></div>
       <div className="mb-4">
-        <div className="text-xs font-semibold mb-2 opacity-80">Разделы (группы)</div>
-        <div className="space-y-1.5 mb-2">{groups.map((g, idx) => (<div key={g.id} className={"flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm " + (dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-300")}><input type="text" value={g.title} onChange={(e) => setGroups(groups.map((x) => x.id === g.id ? { ...x, title: e.target.value } : x))} className="flex-1 bg-transparent outline-none text-sm font-medium" /><button type="button" onClick={() => setGroups(moveItem(groups, idx, -1))} className="p-1 opacity-70"><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={() => setGroups(moveItem(groups, idx, 1))} className="p-1 opacity-70"><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={() => removeGroup(g.id)} className="p-1 text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></div>))}</div>
-        <div className="flex gap-2"><input type="text" value={newGroupTitle} onChange={(e) => setNewGroupTitle(e.target.value)} placeholder="Новый раздел..." className={inputCls} /><button type="button" onClick={addGroup} className="px-3 py-2 rounded-lg bg-[#2094C8] text-white text-xs font-medium flex items-center gap-1 shrink-0 cursor-pointer"><FolderPlus className="w-3.5 h-3.5" /> Добавить</button></div>
+        <button type="button" onClick={() => setGroupsOpen(!groupsOpen)} className="w-full flex items-center justify-between text-xs font-semibold py-1 opacity-85 hover:opacity-100 cursor-pointer"><span className="flex items-center gap-1.5">{groupsOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />} Разделы (группы) ({groups.length})</span><span className="text-[11px] opacity-60">{groupsOpen ? "Свернуть" : "Развернуть"}</span></button>
+        {groupsOpen && <div className="mt-2"><div className="space-y-1.5 mb-2">{groups.map((g, idx) => (<div key={g.id} className={"flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm " + (dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-300")}><input type="text" value={g.title} onChange={(e) => setGroups(groups.map((x) => x.id === g.id ? { ...x, title: e.target.value } : x))} className="flex-1 bg-transparent outline-none text-sm font-medium" /><button type="button" onClick={() => setGroups(moveItem(groups, idx, -1))} className="p-1 opacity-70"><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={() => setGroups(moveItem(groups, idx, 1))} className="p-1 opacity-70"><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={() => removeGroup(g.id)} className="p-1 text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></div>))}</div>
+        <div className="flex gap-2"><input type="text" value={newGroupTitle} onChange={(e) => setNewGroupTitle(e.target.value)} placeholder="Новый раздел..." className={inputCls} /><button type="button" onClick={addGroup} className="px-3 py-2 rounded-lg bg-[#2094C8] text-white text-xs font-medium flex items-center gap-1 shrink-0 cursor-pointer"><FolderPlus className="w-3.5 h-3.5" /> Добавить</button></div></div>}
       </div>
       <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
         <button type="button" onClick={() => setSugOpen(!sugOpen)} className={"relative px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (sugOpen ? "bg-[#2094C8] text-white border-[#2094C8]" : (dark ? "border-slate-700 bg-slate-950" : "border-slate-300 bg-slate-50"))}>
@@ -91,11 +92,11 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
             return (
               <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({b.label})</span>{s.author && <span className="ml-1.5 font-normal opacity-75">• от {s.author}</span>}</div>
+                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({b.label})</span>{s.author && <span className="ml-1.5 font-semibold text-[#F4485E] dark:text-[#FB7185]">• от {s.author}</span>}</div>
                   <span className="text-[10px] opacity-50 shrink-0">{s.createdAt}</span>
                 </div>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#2094C8] hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
                   <button type="button" onClick={() => copySugUrl(s.id, s.url)} title="Скопировать ссылку" className={"p-1 rounded border shrink-0 cursor-pointer " + (copiedId === s.id ? "border-emerald-500 text-emerald-500" : "border-slate-300 dark:border-slate-700 opacity-75 hover:opacity-100")}>
                     {copiedId === s.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   </button>
