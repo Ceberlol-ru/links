@@ -10,7 +10,7 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   useEffect(() => {
     const val = pass.trim();
     if (val.length < 4 || loading || val === lastTried.current) return;
-    const t = setTimeout(() => { lastTried.current = val; onLogin(val); }, 550);
+    const t = setTimeout(() => { lastTried.current = val; onLogin(val); }, 150);
     return () => clearTimeout(t);
   }, [pass, loading, onLogin]);
 
