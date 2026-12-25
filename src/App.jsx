@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X } from "lucide-react";
-import { BRANDS, callPortalApi } from "./api";
+import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2 } from "lucide-react";
+import { BRANDS, getBrandColor, callPortalApi } from "./api";
 import { DynamicIcon } from "./icons";
 import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
@@ -16,6 +16,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
+  const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -62,12 +63,19 @@ export default function App() {
       const updated = { ...session, data: nextData, userPassword: nextUserPass || session.userPassword };
       setSession(updated);
       localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
-      setAdminOpen(false);
     } catch (err) {
       alert(err.message || "Ошибка сохранения");
     } finally {
       setSaving(false);
     }
+  };
+
+  const openCardEdit = (e, lnk) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setAdminOpen(true);
+    setExternalEditLink(lnk);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const filteredGroups = useMemo(() => {
     if (!session || !session.data) return [];
@@ -112,8 +120,9 @@ export default function App() {
             </button>
           </div>
         </header>
+
         {adminOpen && (
-          <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} />
+          <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} />
         )}
 
         <div className="relative mb-6">
@@ -121,28 +130,62 @@ export default function App() {
           <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Быстрый поиск по разделам и ссылкам..." className={"w-full pl-10 pr-9 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-900 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-white border-slate-200 text-slate-900 focus:border-[#2094C8]")} />
           {query && <button type="button" onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>}
         </div>
-
         <main className="space-y-6">
           {filteredGroups.map((grp) => (
             <section key={grp.id}>
               <h2 className={"text-xs font-bold uppercase tracking-wider mb-2.5 px-1 " + (dark ? "text-slate-400" : "text-slate-500")}>{grp.title}</h2>
               <div className="space-y-2.5">
                 {grp.items.map((lnk) => {
-                  const b = BRANDS[lnk.brand] || BRANDS.common;
+                  const b1 = BRANDS[lnk.brand] || BRANDS.common;
+                  const c1 = getBrandColor(lnk.brand, lnk.color);
+                  if (lnk.mode === "double") {
+                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim;
+                    const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor);
+                    return (
+                      <div key={lnk.id} className={"relative flex items-stretch rounded-2xl border overflow-hidden " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+                        <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className={"flex-1 min-w-0 flex items-center gap-3 p-3.5 pr-5 transition-colors " + (dark ? "hover:bg-slate-800/80" : "hover:bg-slate-50")}>
+                          <div style={{ backgroundColor: c1 }} className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">
+                            <DynamicIcon name={lnk.icon} className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-semibold text-sm truncate">{lnk.title}</span>
+                              <span style={{ color: c1, borderColor: c1 + "55", backgroundColor: c1 + "18" }} className="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span>
+                            </div>
+                            {lnk.subtitle && <p className={"text-xs mt-0.5 truncate " + (dark ? "text-slate-400" : "text-slate-500")}>{lnk.subtitle}</p>}
+                          </div>
+                        </a>
+                        <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)", marginLeft: "-10px", borderLeft: "2px solid " + c2 }} className={"w-[138px] shrink-0 flex items-center justify-between gap-1.5 py-3.5 pl-6 pr-3.5 transition-colors " + (dark ? "bg-slate-800/40 hover:bg-slate-800" : "bg-slate-50 hover:bg-slate-100")}>
+                          <span style={{ color: c2 }} className="text-xs font-extrabold tracking-wide truncate">{b2.label}</span>
+                          <ExternalLink className="w-4 h-4 opacity-50 shrink-0" />
+                        </a>
+                        {adminOpen && (
+                          <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className="absolute top-1.5 right-1.5 z-10 p-1.5 rounded-lg bg-slate-900/80 text-[#38BDF8] hover:bg-slate-900 cursor-pointer">
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
                   return (
                     <a key={lnk.id} href={lnk.url} target="_blank" rel="noopener noreferrer" className={"group flex items-center gap-3.5 p-3.5 rounded-2xl border transition-colors " + (dark ? "bg-slate-900 border-slate-800 hover:border-slate-700" : "bg-white border-slate-200 hover:border-slate-300")}>
-                      <div className={"w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 " + b.lightBg + " " + b.darkBg}>
+                      <div style={{ backgroundColor: c1 }} className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">
                         <DynamicIcon name={lnk.icon} className="w-5 h-5" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-sm truncate">{lnk.title}</span>
                           {lnk.brand !== "common" && (
-                            <span className={"text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 " + b.pillLight + " " + b.pillDark}>{b.label}</span>
+                            <span style={{ color: c1, borderColor: c1 + "55", backgroundColor: c1 + "18" }} className="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0">{b1.label}</span>
                           )}
                         </div>
                         {lnk.subtitle && <p className={"text-xs mt-0.5 line-clamp-2 " + (dark ? "text-slate-400" : "text-slate-500")}>{lnk.subtitle}</p>}
                       </div>
+                      {adminOpen && (
+                        <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[#2094C8] hover:bg-[#2094C8]/10 cursor-pointer shrink-0">
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       <ExternalLink className="w-4 h-4 opacity-40 group-hover:opacity-90 shrink-0" />
                     </a>
                   );

@@ -1,15 +1,28 @@
-import React, { useState } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Edit2, Check } from "lucide-react";
-import { BRANDS } from "./api";
+import React, { useState, useEffect } from "react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Edit2, Check, Columns2 } from "lucide-react";
+import { BRANDS, COLOR_PRESETS, getBrandColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
-export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark }) {
+const EMPTY_FORM = {
+  mode: "single", groupId: "", brand: "yukki", color: "#F4485E",
+  title: "", subtitle: "", url: "https://", icon: "BarChart3",
+  secondBrand: "webzaim", secondColor: "#2094C8", secondUrl: "https://"
+};
+
+export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit }) {
   const [groups, setGroups] = useState(data.groups || []);
   const [links, setLinks] = useState(data.links || []);
   const [newUserPass, setNewUserPass] = useState(userPassword || "");
   const [newGroupTitle, setNewGroupTitle] = useState("");
   const [editingLinkId, setEditingLinkId] = useState(null);
-  const [linkForm, setLinkForm] = useState({ groupId: "", brand: "yukki", title: "", subtitle: "", url: "", icon: "Link2" });
+  const [linkForm, setLinkForm] = useState(EMPTY_FORM);
+
+  useEffect(() => {
+    if (externalEditLink) {
+      startEditLink(externalEditLink);
+      if (onClearExternalEdit) onClearExternalEdit();
+    }
+  }, [externalEditLink]);
 
   const cardCls = dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200";
   const inputCls = "w-full px-3 py-2 rounded-lg border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]");
@@ -25,9 +38,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark }
     const next = idx + dir;
     if (next < 0 || next >= arr.length) return arr;
     const copy = arr.slice();
-    const tmp = copy[idx];
-    copy[idx] = copy[next];
-    copy[next] = tmp;
+    const tmp = copy[idx]; copy[idx] = copy[next]; copy[next] = tmp;
     return copy;
   };
 
@@ -38,22 +49,32 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark }
 
   const startNewLink = (groupId) => {
     setEditingLinkId("NEW");
-    setLinkForm({ groupId: groupId || (groups[0] && groups[0].id) || "", brand: "yukki", title: "", subtitle: "", url: "https://", icon: "BarChart3" });
+    setLinkForm({ ...EMPTY_FORM, groupId: groupId || (groups[0] && groups[0].id) || "" });
   };
 
   const startEditLink = (lnk) => {
     setEditingLinkId(lnk.id);
-    setLinkForm({ ...lnk });
+    setLinkForm({
+      ...EMPTY_FORM, ...lnk,
+      mode: lnk.mode || "single",
+      color: getBrandColor(lnk.brand, lnk.color),
+      secondBrand: lnk.secondBrand || "webzaim",
+      secondColor: getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor),
+      secondUrl: lnk.secondUrl || "https://"
+    });
   };
 
   const saveLinkForm = () => {
     if (!linkForm.title.trim() || !linkForm.url.trim()) return;
-    const clean = { ...linkForm, title: linkForm.title.trim(), subtitle: linkForm.subtitle.trim(), url: linkForm.url.trim() };
-    if (editingLinkId === "NEW") {
-      setLinks([...links, { ...clean, id: "lnk_" + Date.now() }]);
-    } else {
-      setLinks(links.map((l) => l.id === editingLinkId ? clean : l));
-    }
+    const clean = {
+      ...linkForm,
+      title: linkForm.title.trim(),
+      subtitle: (linkForm.subtitle || "").trim(),
+      url: linkForm.url.trim(),
+      secondUrl: (linkForm.secondUrl || "").trim()
+    };
+    if (editingLinkId === "NEW") setLinks([...links, { ...clean, id: "lnk_" + Date.now() }]);
+    else setLinks(links.map((l) => l.id === editingLinkId ? clean : l));
     setEditingLinkId(null);
   };
   return (
@@ -97,18 +118,51 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark }
         </div>
         {editingLinkId && (
           <div className={"p-3 rounded-xl border mb-3 space-y-2.5 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
-            <div className="text-xs font-bold">{editingLinkId === "NEW" ? "Добавление ссылки" : "Редактирование ссылки"}</div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">{editingLinkId === "NEW" ? "Добавление ссылки" : "Редактирование ссылки"}</span>
+              <button type="button" onClick={() => setLinkForm({ ...linkForm, mode: linkForm.mode === "double" ? "single" : "double" })} className={"px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (linkForm.mode === "double" ? "bg-[#2094C8] text-white border-[#2094C8]" : "border-slate-300 dark:border-slate-700 opacity-80")}>
+                <Columns2 className="w-3.5 h-3.5" /> Двойной шаблон
+              </button>
+            </div>
             <select value={linkForm.groupId} onChange={(e) => setLinkForm({ ...linkForm, groupId: e.target.value })} className={inputCls}>
               {groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
             </select>
-            <div className="grid grid-cols-3 gap-1.5">
-              {Object.values(BRANDS).map((b) => (
-                <button key={b.id} type="button" onClick={() => setLinkForm({ ...linkForm, brand: b.id })} className={"py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer " + (linkForm.brand === b.id ? b.lightBg + " text-white border-transparent" : "opacity-70 border-slate-300 dark:border-slate-700")}>{b.label}</button>
-              ))}
-            </div>
             <input type="text" value={linkForm.title} onChange={(e) => setLinkForm({ ...linkForm, title: e.target.value })} placeholder="Заголовок кнопки" className={inputCls} />
             <input type="text" value={linkForm.subtitle} onChange={(e) => setLinkForm({ ...linkForm, subtitle: e.target.value })} placeholder="Подзаголовок / описание" className={inputCls} />
-            <input type="url" value={linkForm.url} onChange={(e) => setLinkForm({ ...linkForm, url: e.target.value })} placeholder="https://..." className={inputCls} />
+            <div className={"p-2.5 rounded-lg border space-y-2 " + (dark ? "border-slate-800 bg-slate-900/60" : "border-slate-200 bg-white")}>
+              <div className="text-[11px] font-bold opacity-75">{linkForm.mode === "double" ? "Левая часть кнопки" : "Бренд, цвет и ссылка"}</div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {Object.values(BRANDS).map((b) => (
+                  <button key={b.id} type="button" onClick={() => setLinkForm({ ...linkForm, brand: b.id, color: b.defaultColor })} style={linkForm.brand === b.id ? { backgroundColor: linkForm.color } : {}} className={"py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer " + (linkForm.brand === b.id ? "text-white border-transparent" : "opacity-70 border-slate-300 dark:border-slate-700")}>{b.label}</button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {COLOR_PRESETS.map((c) => (
+                  <button key={c.hex} type="button" onClick={() => setLinkForm({ ...linkForm, color: c.hex })} title={c.name} style={{ backgroundColor: c.hex }} className={"w-6 h-6 rounded-md cursor-pointer border-2 " + (linkForm.color === c.hex ? "border-white ring-1 ring-slate-400" : "border-transparent")} />
+                ))}
+                <input type="color" value={linkForm.color} onChange={(e) => setLinkForm({ ...linkForm, color: e.target.value })} className="w-7 h-6 rounded cursor-pointer bg-transparent border-0" />
+                <input type="text" value={linkForm.color} onChange={(e) => setLinkForm({ ...linkForm, color: e.target.value })} className="w-24 px-2 py-1 rounded border text-xs font-mono bg-transparent border-slate-300 dark:border-slate-700" />
+              </div>
+              <input type="url" value={linkForm.url} onChange={(e) => setLinkForm({ ...linkForm, url: e.target.value })} placeholder="URL ссылки (https://...)" className={inputCls} />
+            </div>
+            {linkForm.mode === "double" && (
+              <div className={"p-2.5 rounded-lg border space-y-2 " + (dark ? "border-slate-800 bg-slate-900/60" : "border-slate-200 bg-white")}>
+                <div className="text-[11px] font-bold opacity-75">Правая часть кнопки (2-й бренд)</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {Object.values(BRANDS).map((b) => (
+                    <button key={b.id} type="button" onClick={() => setLinkForm({ ...linkForm, secondBrand: b.id, secondColor: b.defaultColor })} style={linkForm.secondBrand === b.id ? { backgroundColor: linkForm.secondColor } : {}} className={"py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer " + (linkForm.secondBrand === b.id ? "text-white border-transparent" : "opacity-70 border-slate-300 dark:border-slate-700")}>{b.label}</button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {COLOR_PRESETS.map((c) => (
+                    <button key={c.hex} type="button" onClick={() => setLinkForm({ ...linkForm, secondColor: c.hex })} title={c.name} style={{ backgroundColor: c.hex }} className={"w-6 h-6 rounded-md cursor-pointer border-2 " + (linkForm.secondColor === c.hex ? "border-white ring-1 ring-slate-400" : "border-transparent")} />
+                  ))}
+                  <input type="color" value={linkForm.secondColor} onChange={(e) => setLinkForm({ ...linkForm, secondColor: e.target.value })} className="w-7 h-6 rounded cursor-pointer bg-transparent border-0" />
+                  <input type="text" value={linkForm.secondColor} onChange={(e) => setLinkForm({ ...linkForm, secondColor: e.target.value })} className="w-24 px-2 py-1 rounded border text-xs font-mono bg-transparent border-slate-300 dark:border-slate-700" />
+                </div>
+                <input type="url" value={linkForm.secondUrl} onChange={(e) => setLinkForm({ ...linkForm, secondUrl: e.target.value })} placeholder="URL второй кнопки (https://...)" className={inputCls} />
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5 pt-1">
               {ICON_NAMES.map((ic) => (
                 <button key={ic} type="button" onClick={() => setLinkForm({ ...linkForm, icon: ic })} className={"p-1.5 rounded-lg border cursor-pointer " + (linkForm.icon === ic ? "border-[#2094C8] bg-[#2094C8]/15 text-[#2094C8]" : "border-slate-200 dark:border-slate-800 opacity-70")}>
@@ -125,11 +179,12 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark }
         <div className="space-y-1.5">
           {links.map((lnk, idx) => {
             const b = BRANDS[lnk.brand] || BRANDS.common;
+            const c1 = getBrandColor(lnk.brand, lnk.color);
             return (
               <div key={lnk.id} className={"flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs " + (dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-200")}>
-                <span className={"w-5 h-5 rounded flex items-center justify-center text-white font-bold shrink-0 " + b.lightBg}>{b.badge}</span>
+                <span style={{ backgroundColor: c1 }} className="w-5 h-5 rounded flex items-center justify-center text-white font-bold shrink-0">{b.badge}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold truncate">{lnk.title}</div>
+                  <div className="font-semibold truncate">{lnk.title} {lnk.mode === "double" ? "(2 бренда)" : ""}</div>
                   <div className="opacity-60 truncate">{lnk.url}</div>
                 </div>
                 <button type="button" onClick={() => setLinks(moveItem(links, idx, -1))} className="p-1 opacity-70"><ArrowUp className="w-3.5 h-3.5" /></button>
