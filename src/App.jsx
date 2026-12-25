@@ -194,7 +194,7 @@ export default function App() {
           {filteredGroups.length === 0 && <div className="text-center py-10 text-sm opacity-60">Ничего не найдено</div>}
         </main>
       </div>
-      <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-500" : "text-slate-500")}>Создал и редактирует: Григорьев Сергей</div>
+      <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-400" : "text-slate-600")}>Создал и редактирует: Григорьев Сергей</div>
       <DiceWidget dark={dark} />
     </div>
   );
