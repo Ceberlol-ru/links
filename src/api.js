@@ -21,12 +21,13 @@ export const TEXT_COLOR_PRESETS = [
 export const BRANDS = {
   yukki: { id: "yukki", label: "ЮККИ", badge: "Ю", defaultColor: "#F4485E", defaultTextColor: "#FFFFFF" },
   webzaim: { id: "webzaim", label: "ВЕБЗАЙМ", badge: "В", defaultColor: "#2094C8", defaultTextColor: "#FFFFFF" },
+  akdm: { id: "akdm", label: "АКДМ", badge: "А", defaultColor: "#2094C8", defaultTextColor: "#FFFFFF" },
   common: { id: "common", label: "ОБЩИЙ", badge: "О", defaultColor: "#334155", defaultTextColor: "#FFFFFF" }
 };
 
 export function getBrandBadgeStyle(brand) {
   if (brand === "yukki") return { backgroundColor: "rgba(255, 228, 232, 0.92)", color: "#BE123C", borderColor: "rgba(244, 72, 94, 0.55)" };
-  if (brand === "webzaim") return { backgroundColor: "rgba(224, 242, 254, 0.92)", color: "#0369A1", borderColor: "rgba(32, 148, 200, 0.55)" };
+  if (brand === "webzaim" || brand === "akdm") return { backgroundColor: "rgba(224, 242, 254, 0.92)", color: "#0369A1", borderColor: "rgba(32, 148, 200, 0.55)" };
   return { backgroundColor: "rgba(241, 245, 249, 0.92)", color: "#334155", borderColor: "rgba(100, 116, 139, 0.45)" };
 }
 

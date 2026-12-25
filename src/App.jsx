@@ -167,6 +167,39 @@ export default function App() {
                       <button type="button" onClick={(e) => deleteCard(e, lnk)} title="Удалить" className={ctrlBtnCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button>
                     </div>
                   );
+                  if (lnk.mode === "triple") {
+                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
+                    const b3 = BRANDS[lnk.thirdBrand || "akdm"] || BRANDS.akdm; const c3 = getBrandColor(lnk.thirdBrand || "akdm", lnk.thirdColor, lnk.thirdTone); const t3 = getTextColor(lnk.thirdBrand || "akdm", lnk.thirdTextColor, c3);
+                    return (
+                      <div key={lnk.id} className={"flex items-center gap-2 pt-1.5 " + (lnk.hidden ? "opacity-60" : "")}>
+                        <div className="flex-1 min-w-0 flex items-stretch gap-2">
+                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
+                            <span style={getBrandBadgeStyle(lnk.brand)} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b1.label}</span>
+                            <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3 pr-5 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
+                              <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
+                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                            </a>
+                          </div>
+                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
+                            <span style={getBrandBadgeStyle(lnk.secondBrand || "webzaim")} className="pointer-events-none absolute -top-2.5 right-4 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b2.label}</span>
+                            <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-5 border-y border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
+                              <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
+                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                            </a>
+                          </div>
+                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
+                            <span style={getBrandBadgeStyle(lnk.thirdBrand || "akdm")} className="pointer-events-none absolute -top-2.5 right-3 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border leading-none">{b3.label}</span>
+                            <a href={lnk.thirdUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c3, color: t3, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 pl-5 pr-3 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
+                              <div style={{ backgroundColor: t3 + "22", color: t3 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
+                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t3 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <ExternalLink className="w-3 h-3 opacity-75 shrink-0" />
+                            </a>
+                          </div>
+                        </div>
+                        {adminControls}
+                      </div>
+                    );
+                  }
                   if (lnk.mode === "double") {
                     const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
                     return (
