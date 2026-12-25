@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, ExternalLink, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
+import { Search, Sun, Moon, LogOut, Copy, Check, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi } from "./api";
 import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
@@ -17,6 +17,8 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [adminOpen, setAdminOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState("");
+  const copyCardUrl = (e, url) => { e.preventDefault(); e.stopPropagation(); if (!url) return; navigator.clipboard.writeText(url); setCopiedUrl(url); setTimeout(() => setCopiedUrl((cur) => cur === url ? "" : cur), 1600); };
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -180,6 +182,7 @@ export default function App() {
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3 pr-5 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
@@ -187,6 +190,7 @@ export default function App() {
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-5 border-y border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
+                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.secondUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t2, backgroundColor: t2 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.secondUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
@@ -194,7 +198,7 @@ export default function App() {
                             <a href={lnk.thirdUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c3, color: t3, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 pl-5 pr-3 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t3 + "22", color: t3 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t3 }} className="text-[11px] opacity-85 truncate">{lnk.subtitle}</p>}</div>
-                              <ExternalLink className="w-3 h-3 opacity-75 shrink-0" />
+                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.thirdUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t3, backgroundColor: t3 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.thirdUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                         </div>
@@ -212,7 +216,7 @@ export default function App() {
                             <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
-                              <div className="w-4 shrink-0" />
+                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                           <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
@@ -220,7 +224,7 @@ export default function App() {
                             <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
                               <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
                               <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div>{lnk.subtitle && <p style={{ color: t2 }} className="text-xs opacity-85 truncate">{lnk.subtitle}</p>}</div>
-                              <ExternalLink className="w-3.5 h-3.5 opacity-75 shrink-0" />
+                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.secondUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t2, backgroundColor: t2 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.secondUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                             </a>
                           </div>
                         </div>
@@ -238,7 +242,7 @@ export default function App() {
                           <div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
                           {lnk.subtitle && <p style={{ color: t1 }} className="text-xs opacity-85 line-clamp-1">{lnk.subtitle}</p>}
                         </div>
-                        <div className="w-8 flex items-center justify-end shrink-0"><ExternalLink className="w-3.5 h-3.5 opacity-75" /></div>
+                        <div className="w-8 flex items-center justify-end shrink-0"><button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button></div>
                       </a>
                       {adminControls}
                     </div>
@@ -252,6 +256,7 @@ export default function App() {
       </div>
       <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-400" : "text-slate-600")}>Создал и редактирует: Григорьев Сергей</div>
       <SuggestModal open={suggestOpen} onClose={() => setSuggestOpen(false)} onSubmit={handleSuggestSubmit} sending={suggestSending} dark={dark} />
+      {copiedUrl && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 border border-emerald-400/40"><Check className="w-3.5 h-3.5" /> Ссылка скопирована</div>}
       <DiceWidget dark={dark} />
     </div>
   );
