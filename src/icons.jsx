@@ -30,8 +30,18 @@ export function YukkiLogo({ className }) {
   );
 }
 
-export function WebzaimLogo({ className }) {
+export function WebzaimLogo({ className, onColor }) {
+  if (onColor) {
+    const ns = "http" + "://www.w3.org/2000/svg";
+    return (
+      <svg xmlns={ns} viewBox="0 0 64 64" className={className || "w-6 h-6 shrink-0"}>
+        <path d="M16 14c4.5 0 8 3.5 8 8v20c0 4.5-3.5 8-8 8V14z" fill="#FFFFFF" />
+        <path d="M16 14c4.5 0 8 3.5 8 8v9c-4.8 0-8-3-8-7.5V14z" fill="#A7F3D0" />
+        <path d="M28 12h14c6 0 10 3.8 10 9 0 3.6-2.1 6.5-5.4 8 4 1.4 6.4 4.6 6.4 8.8 0 5.8-4.6 10.2-11.2 10.2H28v-6.5h13.5c3 0 5-1.7 5-4.1 0-2.4-2-4-5-4h-7.5v-6h6.8c2.7 0 4.5-1.5 4.5-3.7 0-2.2-1.8-3.7-4.5-3.7H28V12z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
   return (
-    <img src="webzaim.png" alt="ВЕБЗАЙМ" className={(className || "w-9 h-9 rounded-xl shrink-0") + " object-contain bg-white"} />
+    <img src="webzaim.png" alt="ВЕБЗАЙМ" className={(className || "w-9 h-9 rounded-xl shrink-0") + " object-contain bg-white border border-slate-300/60 dark:border-slate-700/60"} />
   );
 }

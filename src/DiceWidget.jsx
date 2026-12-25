@@ -41,7 +41,8 @@ export function DiceWidget({ dark }) {
         const finalDice = rollBoosted();
         setDice(finalDice);
         setRolling(false);
-        if (finalDice[0] === finalDice[1] && finalDice[1] === finalDice[2]) setBadge("Хет-трик!");
+        if (finalDice[0] === 6 && finalDice[1] === 6 && finalDice[2] === 6) setBadge("Нихуя себе");
+        else if (finalDice[0] === finalDice[1] && finalDice[1] === finalDice[2]) setBadge("Хет-трик!");
         else if (finalDice[0] === finalDice[1] || finalDice[1] === finalDice[2] || finalDice[0] === finalDice[2]) setBadge("Дубль!");
         if (timerRef.current) clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => setBadge(""), 2200);
@@ -63,7 +64,7 @@ export function DiceWidget({ dark }) {
   return (
     <div className="fixed bottom-4 right-4 z-30 flex flex-col items-end select-none">
       {badge && (
-        <div className={"mb-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border " + (badge === "Хет-трик!" ? "bg-[#F4485E] text-white border-[#F4485E]" : "bg-[#2094C8] text-white border-[#2094C8]")}>
+        <div className={"mb-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border " + ((badge === "Хет-трик!" || badge === "Нихуя себе") ? "bg-[#F4485E] text-white border-[#F4485E]" : "bg-[#2094C8] text-white border-[#2094C8]")}>
           {badge}
         </div>
       )}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Lock, Sun, Moon, AlertCircle } from "lucide-react";
+import { Lock, Sun, Moon, AlertCircle, Undo2 } from "lucide-react";
 import { YukkiLogo, WebzaimLogo } from "./icons";
 
 export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
@@ -53,16 +53,16 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
             )}
           </form>
         </div>
-        <div className="mt-3 space-y-2.5">
-          <a href="https://taplink.cc/ykky" style={{ backgroundColor: "#F4485E" }} className="flex items-center gap-3 p-2.5 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
-            <YukkiLogo className="w-8 h-8 rounded-lg shrink-0" />
-            <span className="flex-1 text-center text-sm font-semibold">Вернуться в Taplink ЮККИ</span>
-            <div className="w-8 shrink-0" />
+        <div className="mt-3 space-y-2">
+          <a href="https:https://taplink.ccykky" style={{ backgroundColor: "#F4485E" }} className="group flex items-center gap-2.5 py-1.5 px-3 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
+            <YukkiLogo className="w-6 h-6 rounded-md shrink-0" />
+            <span className="flex-1 text-center text-xs font-semibold">Вернуться в Taplink ЮККИ</span>
+            <div className="w-6 flex items-center justify-end shrink-0"><Undo2 className="w-3.5 h-3.5 opacity-0 group-hover:opacity-75 transition-opacity" /></div>
           </a>
-          <a href="https://taplink.cc/web.zaim" style={{ backgroundColor: "#2094C8" }} className="flex items-center gap-3 p-2.5 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
-            <WebzaimLogo className="w-8 h-8 rounded-lg shrink-0" />
-            <span className="flex-1 text-center text-sm font-semibold">Вернуться в Taplink ВЕБЗАЙМ</span>
-            <div className="w-8 shrink-0" />
+          <a href="https:https://taplink.ccweb.zaim" style={{ backgroundColor: "#2094C8" }} className="group flex items-center gap-2.5 py-1.5 px-3 rounded-xl text-white transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5">
+            <WebzaimLogo onColor className="w-6 h-6 rounded-md shrink-0" />
+            <span className="flex-1 text-center text-xs font-semibold">Вернуться в Taplink ВЕБЗАЙМ</span>
+            <div className="w-6 flex items-center justify-end shrink-0"><Undo2 className="w-3.5 h-3.5 opacity-0 group-hover:opacity-75 transition-opacity" /></div>
           </a>
         </div>
       </div>
