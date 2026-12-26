@@ -7,6 +7,7 @@ import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
 import { SuggestModal } from "./SuggestModal";
 import { DiceWidget } from "./DiceWidget";
+import { StatsModal } from "./StatsModal";
 
 const SESSION_KEY = "exec_portal_session_v2";
 
@@ -24,6 +25,7 @@ export default function App() {
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [suggestSending, setSuggestSending] = useState(false);
 
   useEffect(() => { localStorage.setItem("exec_theme", dark ? "dark" : "light"); document.documentElement.classList.toggle("dark", dark); }, [dark]);
@@ -121,6 +123,7 @@ export default function App() {
     }).filter((g) => g.items.length > 0);
   }, [session, query, brandFilter, adminOpen, previewMode]);
 
+  useEffect(()=>{const q=query.trim();if(!session?.userPassword||q.length<2)return;const t=setTimeout(()=>{callPortalApi({action:"track",authPassword:session.userPassword,type:"search",query:q,empty:filteredGroups.length===0}).then(r=>{if(r.stats)setSession(p=>p?{...p,stats:r.stats}:p);}).catch(()=>{});},1200);return()=>clearTimeout(t);},[query]);
   if (!session) {
     return <LoginScreen onLogin={handleLogin} loading={loading} error={error} dark={dark} toggleDark={() => setDark(!dark)} />;
   }
@@ -172,7 +175,7 @@ export default function App() {
                 {grp.items.map((lnk, lIdx) => {
                   const cCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
                   const ctrls = adminOpen && !previewMode && (<div className="flex items-center gap-1 shrink-0"><button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} className={cCls}><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} className={cCls}><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => toggleCardHidden(e, lnk)} className={cCls}>{lnk.hidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5" />}</button><button type="button" onClick={(e) => openCardEdit(e, lnk)} className={cCls}><Edit2 className="w-3.5 h-3.5 text-[#2094C8]" /></button><button type="button" onClick={(e) => deleteCard(e, lnk)} className={cCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button></div>);
-                  return <LinkCard brandFilter={brandFilter} onSelectBrand={(b)=>setBrandFilter(brandFilter===b?"all":b)} key={lnk.id} lnk={lnk} adminControls={ctrls} copiedUrl={copiedUrl} onCopy={copyCardUrl} dark={dark} isFirstCard={gIdx === 0 && lIdx === 0} />;
+                  return <LinkCard brandFilter={brandFilter} onSelectBrand={(b)=>setBrandFilter(brandFilter===b?"all":b)} onTrackClick={trackClick} key={lnk.id} lnk={lnk} adminControls={ctrls} copiedUrl={copiedUrl} onCopy={copyCardUrl} dark={dark} isFirstCard={gIdx === 0 && lIdx === 0} />;
                 })}
               </div>
             </section>
@@ -181,6 +184,7 @@ export default function App() {
         </main>
       </div>
       <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-400" : "text-slate-600")}>Создал и редактирует: Григорьев Сергей</div>
+      <StatsModal open={statsOpen} onClose={() => setStatsOpen(false)} stats={session.stats} links={session.data?.links || []} onResetStats={handleResetStats} dark={dark} />
       <SuggestModal open={suggestOpen} onClose={() => setSuggestOpen(false)} onSubmit={handleSuggestSubmit} sending={suggestSending} dark={dark} />
       {copiedUrl && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 border border-emerald-400/40"><Check className="w-3.5 h-3.5" /> Ссылка скопирована</div>}
       <div className={"pointer-events-none fixed top-4 right-4 z-50 px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all duration-300 "+(syncToast?"opacity-100 translate-y-0 ":"opacity-0 -translate-y-2 ")+(dark?"bg-slate-900 border-slate-700 text-slate-100":"bg-white border-slate-300 text-slate-800")}><RefreshCw className="w-3.5 h-3.5 text-[#2094C8] shrink-0" /><span>Обновил страницу. Появились новые ссылки.</span></div><DiceWidget dark={dark} />

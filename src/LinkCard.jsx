@@ -6,7 +6,7 @@ import { DynamicIcon } from "./icons";
 const B_ORDER = ["yukki", "webzaim", "akdm", "common"];
 const B_HEX = { yukki: "#F4485E", webzaim: "#29A8E0", akdm: "#1A78A8", common: "#94A3B8" };
 const B_LBL = { yukki: "ЮККИ", webzaim: "ВЕБЗАЙМ", akdm: "АКДМ", common: "Все бренды" };
-export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand }) {
+export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand, onTrackClick }) {
   const [showTip, setShowTip] = useState(false);
   useEffect(() => {
     if (!isFirstCard) return;
@@ -42,10 +42,10 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
                 })}
               </div>
               <div style={{ clipPath: clip }} className="relative z-10 flex-1 min-w-0">
-                <a href={seg.u} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: bg, color: fg }} className={"h-[52px] flex items-center gap-2.5 px-3.5 transition-all duration-150 group-hover:brightness-105 " + depth + " " + roundBtn}>
+                <a href={seg.u} onClick={() => onTrackClick && onTrackClick(lnk.id)} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: bg, color: fg }} className={"h-[52px] flex items-center gap-2.5 px-3.5 transition-all duration-150 group-hover:brightness-105 " + depth + " " + roundBtn}>
                   <div style={{ backgroundColor: fg + "22", color: fg }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
                   <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1"><span className="font-semibold text-[15px] sm:text-base truncate leading-tight">{lnk.title}</span>{isLast && lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>{lnk.subtitle && <p style={{ color: fg }} className="text-xs opacity-85 truncate leading-none mt-0.5">{lnk.subtitle}</p>}</div>
-                  <button type="button" onClick={(e) => onCopy(e, seg.u)} title="Скопировать ссылку" style={{ color: fg, backgroundColor: fg + "0D" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-55 shrink-0 cursor-pointer">{copiedUrl === seg.u ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
+                  <button type="button" onClick={(e) => { onCopy(e, seg.u); onTrackClick && onTrackClick(lnk.id); }} title="Скопировать ссылку" style={{ color: fg, backgroundColor: fg + "0D" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-55 shrink-0 cursor-pointer">{copiedUrl === seg.u ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                 </a>
               </div>
             </div>

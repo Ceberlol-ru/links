@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, CheckSquare, Square, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, CheckSquare, Square, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy, ChevronDown, ChevronRight, BarChart3 } from "lucide-react";
 import { BRANDS, COLOR_PRESETS, TEXT_COLOR_PRESETS, getBrandColor, getTextColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
@@ -9,7 +9,7 @@ const EMPTY_FORM = {
   secondBrand: "webzaim", secondBrands: ["webzaim"], secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: "", thirdBrand: "akdm", thirdBrands: ["akdm"], thirdColor: "#334155", thirdTone: 85, thirdTextColor: "#FFFFFF", thirdUrl: ""
 };
 
-export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit, suggestions = [], onDeleteSuggestion }) {
+export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit, suggestions = [], onDeleteSuggestion, onOpenStats }) {
   const [groups, setGroups] = useState(data.groups || []);
   const [newUserPass, setNewUserPass] = useState(userPassword || "");
   const [newGroupTitle, setNewGroupTitle] = useState("");
@@ -87,12 +87,12 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
         {groupsOpen && <div className="mt-2"><div className="space-y-1.5 mb-2">{groups.map((g, idx) => (<div key={g.id} className={"flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm " + (dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-300")}><input type="text" value={g.title} onChange={(e) => setGroups(groups.map((x) => x.id === g.id ? { ...x, title: e.target.value } : x))} className="flex-1 bg-transparent outline-none text-sm font-medium" /><button type="button" onClick={() => setGroups(moveItem(groups, idx, -1))} className="p-1 opacity-70"><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={() => setGroups(moveItem(groups, idx, 1))} className="p-1 opacity-70"><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={() => removeGroup(g.id)} className="p-1 text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button></div>))}</div>
         <div className="flex gap-2"><input type="text" value={newGroupTitle} onChange={(e) => setNewGroupTitle(e.target.value)} placeholder="Новый раздел..." className={inputCls} /><button type="button" onClick={addGroup} className="px-3 py-2 rounded-lg bg-[#2094C8] text-white text-xs font-medium flex items-center gap-1 shrink-0 cursor-pointer"><FolderPlus className="w-3.5 h-3.5" /> Добавить</button></div></div>}
       </div>
-      <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"><div className="flex items-center gap-2">
         <button type="button" onClick={() => setSugOpen(!sugOpen)} className={"relative px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (sugOpen ? "bg-[#2094C8] text-white border-[#2094C8]" : (dark ? "border-slate-700 bg-slate-950" : "border-slate-300 bg-slate-50"))}>
           <Inbox className="w-3.5 h-3.5" /> Предложения
           {suggestions.length > 0 && <span className="px-1.5 py-0.5 rounded-full bg-[#F4485E] text-white text-[10px] font-extrabold leading-none">{suggestions.length}</span>}
-        </button>
-        {groups.length > 0 && <button type="button" onClick={() => startNewLink(groups[0].id)} className="px-3 py-1.5 rounded-lg bg-[#F4485E] text-white text-xs font-medium flex items-center gap-1 cursor-pointer shrink-0"><Plus className="w-3.5 h-3.5" /> Новая ссылка</button>}
+        </button><button type="button" onClick={onOpenStats} className={"px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer "+(dark?"border-slate-700 bg-slate-950 hover:bg-slate-800":"border-slate-300 bg-slate-50 hover:bg-slate-100")}><BarChart3 className="w-3.5 h-3.5 text-[#2094C8]"/> Статистика</button></div><div className="flex items-center">
+        <button type="button" onClick={onOpenStats} className={"px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer "+(dark?"border-slate-700 bg-slate-950 hover:bg-slate-800":"border-slate-300 bg-slate-50 hover:bg-slate-100")}><BarChart3 className="w-3.5 h-3.5 text-[#2094C8]"/> Статистика</button></div>{groups.length > 0 && <button type="button" onClick={() => startNewLink(groups[0].id)} className="px-3 py-1.5 rounded-lg bg-[#F4485E] text-white text-xs font-medium flex items-center gap-1 cursor-pointer shrink-0"><Plus className="w-3.5 h-3.5" /> Новая ссылка</button>}
       </div>
       {sugOpen && (
         <div className={"mt-3 p-3 rounded-xl border space-y-2 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
