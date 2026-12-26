@@ -150,7 +150,7 @@ export default function App() {
             {adminOpen && <button type="button" onClick={() => setPreviewMode(!previewMode)} className={"h-[34px] px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (previewMode ? "bg-amber-500 text-white border-amber-500" : (dark ? "bg-slate-900 border-slate-700 text-slate-200" : "bg-white border-slate-300 text-slate-700"))}><Eye className="w-3.5 h-3.5" /> {previewMode ? "В админку" : "Предпросмотр"}</button>}
             
             <button type="button" onClick={() => setDark(!dark)} className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-300 text-slate-700")}>{dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}</button>
-            <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); setSession(null); setAdminOpen(false); setPreviewMode(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
+            <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem("exec_brand_tip_seen"); setSession(null); setAdminOpen(false); setPreviewMode(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
               <LogOut className="w-4 h-4" />
             </button>
           </div>

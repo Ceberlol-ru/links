@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Copy, Check, EyeOff, ArrowLeft } from "lucide-react";
 import { getBrandColor, getTextColor } from "./api";
 import { DynamicIcon } from "./icons";
@@ -8,19 +9,30 @@ const B_HEX = { yukki: "#F4485E", webzaim: "#29A8E0", akdm: "#1A78A8", common: "
 const B_LBL = { yukki: "ЮККИ", webzaim: "ВЕБЗАЙМ", akdm: "АКДМ", common: "Все бренды" };
 export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand, onTrackClick }) {
   const [showTip, setShowTip] = useState(false);
+  const [showBrandTip, setShowBrandTip] = useState(false);
+  const [tip, setTip] = useState(null);
   useEffect(() => {
-    const d=new Date().toDateString();if(!isFirstCard||localStorage.getItem("exec_copy_tip_day")===d)return;localStorage.setItem("exec_copy_tip_day",d);
-    const t1 = setTimeout(() => setShowTip(true), 400);
-    const t2 = setTimeout(() => setShowTip(false), 4800);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    if (!isFirstCard) return;
+    const d = new Date().toDateString();
+    const timers = [];
+    if (localStorage.getItem("exec_copy_tip_day") !== d) {
+      localStorage.setItem("exec_copy_tip_day", d);
+      timers.push(setTimeout(() => setShowTip(true), 400), setTimeout(() => setShowTip(false), 4800));
+    }
+    if (!sessionStorage.getItem("exec_brand_tip_seen") || localStorage.getItem("exec_brand_tip_day") !== d) {
+      sessionStorage.setItem("exec_brand_tip_seen", "1");
+      localStorage.setItem("exec_brand_tip_day", d);
+      timers.push(setTimeout(() => setShowBrandTip(true), 6000), setTimeout(() => setShowBrandTip(false), 16000));
+    }
+    return () => timers.forEach(clearTimeout);
   }, [isFirstCard]);
-
   const mode = lnk.mode || "single";
   const s1 = { bs: Array.isArray(lnk.brands) && lnk.brands.length ? lnk.brands : [lnk.brand || "yukki"], c: lnk.color, t: lnk.tone, tc: lnk.textColor, u: lnk.url };
   const s2 = { bs: Array.isArray(lnk.secondBrands) && lnk.secondBrands.length ? lnk.secondBrands : [lnk.secondBrand || "webzaim"], c: lnk.secondColor, t: lnk.secondTone, tc: lnk.secondTextColor, u: lnk.secondUrl || lnk.url };
   const s3 = { bs: Array.isArray(lnk.thirdBrands) && lnk.thirdBrands.length ? lnk.thirdBrands : [lnk.thirdBrand || "akdm"], c: lnk.thirdColor, t: lnk.thirdTone, tc: lnk.thirdTextColor, u: lnk.thirdUrl || lnk.url };
   const segs = mode === "triple" ? [s1, s2, s3] : (mode === "double" ? [s1, s2] : [s1]);
   const multi = segs.length > 1;
+
   return (
     <div className={"relative flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
       <div className="flex-1 min-w-0 flex items-stretch gap-2">
@@ -38,7 +50,7 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
                 {dots.map((bId, idx) => {
                   const slantShift = isFirst ? -5 : (6 - idx * 3.2);
                   const active = brandFilter === bId;
-                  return <button key={bId} type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (onSelectBrand) onSelectBrand(bId === "common" ? "all" : bId); }} title={B_LBL[bId]} style={{ background: `radial-gradient(circle, ${B_HEX[bId]}F2 55%, ${B_HEX[bId]}88 100%)`, transform: `translateX(${slantShift}px)`, boxShadow: `0 0 4px ${B_HEX[bId]}99` }} className={"w-[10px] h-[10px] rounded-full opacity-90 hover:opacity-100 hover:scale-125 transition-transform cursor-pointer " + (active ? "ring-2 ring-white scale-110" : "")} />;
+                  return <button key={bId} type="button" onMouseEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ text: B_LBL[bId], x: r.left + r.width / 2, y: r.top }); }} onMouseLeave={() => setTip(null)} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setTip(null); if (onSelectBrand) onSelectBrand(bId === "common" ? "all" : bId); }} style={{ background: `radial-gradient(circle, ${B_HEX[bId]}F2 55%, ${B_HEX[bId]}88 100%)`, transform: `translateX(${slantShift}px)`, boxShadow: `0 0 4px ${B_HEX[bId]}99` }} className={"w-[10px] h-[10px] rounded-full opacity-90 hover:opacity-100 hover:scale-125 transition-transform cursor-pointer " + (active ? "ring-2 ring-white scale-110" : "")} />;
                 })}
               </div>
               <div style={{ clipPath: clip }} className="relative z-10 flex-1 min-w-0">
@@ -52,6 +64,14 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
           );
         })}
       </div>{adminControls}
+      {tip && createPortal(<div style={{ left: tip.x, top: tip.y - 6 }} className={"pointer-events-none fixed -translate-x-1/2 -translate-y-full z-[9999] px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border " + (dark ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-300 text-slate-800")}>{tip.text}</div>, document.body)}
+      {isFirstCard && !adminControls && (
+        <div className={"pointer-events-none hidden xl:flex items-center gap-1.5 absolute right-full mr-3.5 top-3 whitespace-nowrap px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-500 " + (showBrandTip ? "opacity-100 translate-x-0 " : "opacity-0 translate-x-2 ") + (dark ? "bg-slate-900 border-slate-700 text-slate-300" : "bg-white border-slate-300 text-slate-700")}>
+          
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#F4485E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#29A8E0]" /><span className="w-2.5 h-2.5 rounded-full bg-[#1A78A8]" /></span>
+          <span>указывают, какому бренду принадлежит ссылка</span>
+        </div>
+      )}
       {isFirstCard && !adminControls && (
         <div className={"pointer-events-none hidden lg:flex items-center gap-1.5 absolute left-full ml-3 top-3 whitespace-nowrap px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all duration-500 " + (showTip ? "opacity-100 translate-x-0 " : "opacity-0 -translate-x-2 ") + (dark ? "bg-slate-900 border-slate-700 text-slate-300" : "bg-white border-slate-300 text-slate-700")}>
           <ArrowLeft className="w-3.5 h-3.5 text-[#2094C8] shrink-0" /> <span>Нажмите, чтобы скопировать ссылку</span>
