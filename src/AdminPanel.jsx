@@ -6,7 +6,7 @@ import { ICON_NAMES, DynamicIcon } from "./icons";
 const EMPTY_FORM = {
   mode: "single", hidden: false, groupId: "", brand: "yukki", color: "#F4485E", tone: 85, textColor: "#FFFFFF",
   title: "", subtitle: "", url: "", icon: "BarChart3",
-  secondBrand: "webzaim", secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: "", thirdBrand: "akdm", thirdColor: "#334155", thirdTone: 85, thirdTextColor: "#FFFFFF", thirdUrl: ""
+  secondBrand: "webzaim", secondBrands: ["webzaim"], secondColor: "#2094C8", secondTone: 85, secondTextColor: "#FFFFFF", secondUrl: "", thirdBrand: "akdm", thirdBrands: ["akdm"], thirdColor: "#334155", thirdTone: 85, thirdTextColor: "#FFFFFF", thirdUrl: ""
 };
 
 export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, externalEditLink, onClearExternalEdit, suggestions = [], onDeleteSuggestion }) {
@@ -44,8 +44,8 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
     setLinkForm({
       ...EMPTY_FORM, ...lnk,
       mode: lnk.mode || "single", hidden: Boolean(lnk.hidden),
-      color: c1, tone: typeof lnk.tone === "number" ? lnk.tone : 85, textColor: getTextColor(lnk.brand, lnk.textColor, c1),
-      secondBrand: b2, secondColor: c2, secondTone: typeof lnk.secondTone === "number" ? lnk.secondTone : 85, secondTextColor: getTextColor(b2, lnk.secondTextColor, c2),
+      brands: Array.isArray(lnk.brands) ? lnk.brands : [lnk.brand || "yukki"], color: c1, tone: typeof lnk.tone === "number" ? lnk.tone : 85, textColor: getTextColor(lnk.brand, lnk.textColor, c1),
+      secondBrand: b2, secondBrands: Array.isArray(lnk.secondBrands) ? lnk.secondBrands : [b2], secondColor: c2, secondTone: typeof lnk.secondTone === "number" ? lnk.secondTone : 85, secondTextColor: getTextColor(b2, lnk.secondTextColor, c2),
       secondUrl: lnk.secondUrl || ""
     });
   };
@@ -55,6 +55,11 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
     setEditingLinkId("NEW");
     setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, title: s.title || "", subtitle: s.comment || "", url: s.url || "" });
     setSugOpen(false);
+  };
+  const toggleBrandArr = (field, fallbackField, id) => {
+    const cur = Array.isArray(linkForm[field]) ? linkForm[field] : [linkForm[fallbackField] || "yukki"];
+    const next = cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : cur.concat(id);
+    setLinkForm({ ...linkForm, [field]: next, [fallbackField]: next[0] });
   };
   const saveLinkForm = () => {
     if (!linkForm.title.trim() || !linkForm.url.trim()) return;
@@ -149,7 +154,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
           {linkForm.mode === "triple" && (
             <div className={"mt-3 p-2.5 rounded-lg border-2 space-y-2 " + (dark ? "border-slate-800 bg-slate-900/60" : "border-slate-300 bg-white")}>
               <div className="text-[11px] font-bold opacity-75">3-я кнопка (правая)</div>
-              <div className="grid grid-cols-4 gap-1.5">{Object.values(BRANDS).map((b) => (<button key={b.id} type="button" onClick={() => setLinkForm({ ...linkForm, thirdBrand: b.id })} className={"py-1.5 px-1 rounded-lg border text-[11px] font-bold cursor-pointer " + (linkForm.thirdBrand === b.id ? "bg-[#2094C8] text-white border-transparent" : "opacity-70 border-slate-300 dark:border-slate-700")}>{b.label}</button>))}</div>
+              <div className="grid grid-cols-4 gap-1.5">{Object.values(BRANDS).map((b) => (<button key={b.id} type="button" onClick={() => toggleBrandArr("thirdBrands", "thirdBrand", b.id)} className={"py-1.5 px-1 rounded-lg border text-[11px] font-bold cursor-pointer " + ((linkForm.thirdBrands || [linkForm.thirdBrand]).includes(b.id) ? "bg-[#2094C8] text-white border-transparent" : "opacity-70 border-slate-300 dark:border-slate-700")}>{b.label}</button>))}</div>
               <div className="flex items-center gap-1.5 flex-wrap">{COLOR_PRESETS.map((c) => (<button key={c.hex} type="button" onClick={() => setLinkForm({ ...linkForm, thirdColor: c.hex, thirdTextColor: c.hex === "#FFFFFF" ? "#0F172A" : "#FFFFFF" })} style={{ backgroundColor: c.hex }} className={"w-6 h-6 rounded-md cursor-pointer border " + (linkForm.thirdColor === c.hex ? "ring-2 ring-[#2094C8] border-slate-400" : "border-slate-300")} />))}<input type="color" value={linkForm.thirdColor} onChange={(e) => setLinkForm({ ...linkForm, thirdColor: e.target.value })} className="w-7 h-6 rounded cursor-pointer bg-transparent border-0" /><input type="text" value={linkForm.thirdColor} onChange={(e) => setLinkForm({ ...linkForm, thirdColor: e.target.value })} className="w-20 px-1.5 py-1 rounded border text-xs font-mono bg-transparent border-slate-300 dark:border-slate-700" /></div>
               <div className="flex items-center gap-2 text-[11px]"><span className="opacity-70 shrink-0">Яркость тона ({linkForm.thirdTone}%):</span><input type="range" min="35" max="100" value={linkForm.thirdTone} onChange={(e) => setLinkForm({ ...linkForm, thirdTone: Number(e.target.value) })} className="flex-1 accent-[#2094C8]" /></div>
               <div className="flex items-center gap-1.5 flex-wrap"><span className="text-[10px] opacity-70 mr-1">Текст:</span>{TEXT_COLOR_PRESETS.map((c) => (<button key={c.hex} type="button" onClick={() => setLinkForm({ ...linkForm, thirdTextColor: c.hex })} style={{ backgroundColor: c.hex }} className={"w-5 h-5 rounded cursor-pointer border " + (linkForm.thirdTextColor === c.hex ? "ring-2 ring-[#2094C8] border-slate-400" : "border-slate-300")} />))}<input type="color" value={linkForm.thirdTextColor} onChange={(e) => setLinkForm({ ...linkForm, thirdTextColor: e.target.value })} className="w-6 h-5 rounded cursor-pointer bg-transparent border-0" /></div>

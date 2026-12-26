@@ -1,3 +1,4 @@
+import { LinkCard } from "./LinkCard";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Search, Sun, Moon, LogOut, Copy, Check, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi } from "./api";
@@ -112,7 +113,7 @@ export default function App() {
       const items = links.filter((l) => {
         if (l.groupId !== g.id) return false;
         if (l.hidden && (!adminOpen || previewMode)) return false;
-        if (brandFilter !== "all") { const m = l.mode || "single"; const arr = [l.brand, m !== "single" ? (l.secondBrand || "webzaim") : null, m === "triple" ? (l.thirdBrand || "akdm") : null]; if (!arr.includes(brandFilter) && !arr.includes("common")) return false; }
+        if (brandFilter !== "all") { const m = l.mode || "single"; const b1Arr = Array.isArray(l.brands) ? l.brands : [l.brand]; const b2Arr = m !== "single" ? (Array.isArray(l.secondBrands) ? l.secondBrands : [l.secondBrand || "webzaim"]) : []; const b3Arr = m === "triple" ? (Array.isArray(l.thirdBrands) ? l.thirdBrands : [l.thirdBrand || "akdm"]) : []; const arr = b1Arr.concat(b2Arr, b3Arr); if (!arr.includes(brandFilter) && !arr.includes("common")) return false; }
         if (!q) return true;
         return l.title.toLowerCase().includes(q) || (l.subtitle || "").toLowerCase().includes(q);
       });
@@ -169,87 +170,9 @@ export default function App() {
               <h2 className={"text-xs font-bold uppercase tracking-wider mb-2.5 px-1 " + (dark ? "text-slate-400" : "text-slate-600")}>{grp.title}</h2>
               <div className="space-y-2.5">
                 {grp.items.map((lnk) => {
-                  const b1 = BRANDS[lnk.brand] || BRANDS.common; const c1 = getBrandColor(lnk.brand, lnk.color, lnk.tone); const t1 = getTextColor(lnk.brand, lnk.textColor, c1);
-                  const ctrlBtnCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
-                  const adminControls = adminOpen && !previewMode && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} title="Вверх" className={ctrlBtnCls}><ArrowUp className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} title="Вниз" className={ctrlBtnCls}><ArrowDown className="w-3.5 h-3.5" /></button>
-                      <button type="button" onClick={(e) => toggleCardHidden(e, lnk)} title={lnk.hidden ? "Показать" : "Скрыть"} className={ctrlBtnCls}>{lnk.hidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5" />}</button>
-                      <button type="button" onClick={(e) => openCardEdit(e, lnk)} title="Редактировать" className={ctrlBtnCls}><Edit2 className="w-3.5 h-3.5 text-[#2094C8]" /></button>
-                      <button type="button" onClick={(e) => deleteCard(e, lnk)} title="Удалить" className={ctrlBtnCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button>
-                    </div>
-                  );
-                  if (lnk.mode === "triple") {
-                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
-                    const b3 = BRANDS[lnk.thirdBrand || "akdm"] || BRANDS.akdm; const c3 = getBrandColor(lnk.thirdBrand || "akdm", lnk.thirdColor, lnk.thirdTone); const t3 = getTextColor(lnk.thirdBrand || "akdm", lnk.thirdTextColor, c3);
-                    return (
-                      <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
-                        <div className="flex-1 min-w-0 flex items-stretch gap-2">
-                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3 pr-5 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
-                              <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div><p style={{ color: t1 }} className="text-[10px] opacity-80 truncate">{b1.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p></div>
-                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
-                            </a>
-                          </div>
-                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-5 border-y border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
-                              <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div><p style={{ color: t2 }} className="text-[10px] opacity-80 truncate">{b2.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p></div>
-                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.secondUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t2, backgroundColor: t2 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.secondUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
-                            </a>
-                          </div>
-                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <a href={lnk.thirdUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c3, color: t3, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 pl-5 pr-3 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
-                              <div style={{ backgroundColor: t3 + "22", color: t3 }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-xs truncate">{lnk.title}</div><p style={{ color: t3 }} className="text-[10px] opacity-80 truncate">{b3.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p></div>
-                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.thirdUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t3, backgroundColor: t3 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.thirdUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
-                            </a>
-                          </div>
-                        </div>
-                        {adminControls}
-                      </div>
-                    );
-                  }
-                  if (lnk.mode === "double") {
-                    const b2 = BRANDS[lnk.secondBrand || "webzaim"] || BRANDS.webzaim; const c2 = getBrandColor(lnk.secondBrand || "webzaim", lnk.secondColor, lnk.secondTone); const t2 = getTextColor(lnk.secondBrand || "webzaim", lnk.secondTextColor, c2);
-                    return (
-                      <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
-                        <div className="flex-1 min-w-0 flex items-stretch gap-2">
-                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group">
-                            <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1, clipPath: "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pr-6 rounded-l-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
-                              <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div><p style={{ color: t1 }} className="text-[11px] opacity-80 truncate">{b1.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p></div>
-                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
-                            </a>
-                          </div>
-                          <div className="relative flex-1 min-w-0 transition-transform duration-150 hover:-translate-y-0.5 group" style={{ marginLeft: "-8px" }}>
-                            <a href={lnk.secondUrl || lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c2, color: t2, clipPath: "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" }} className="h-full flex items-center gap-2 py-2.5 px-3.5 pl-6 rounded-r-xl border border-black/15 transition-[filter] duration-150 group-hover:brightness-115">
-                              <div style={{ backgroundColor: t2 + "22", color: t2 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                              <div className="flex-1 min-w-0 text-center"><div className="font-semibold text-sm truncate">{lnk.title}</div><p style={{ color: t2 }} className="text-[11px] opacity-80 truncate">{b2.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p></div>
-                              <button type="button" onClick={(e) => copyCardUrl(e, lnk.secondUrl || lnk.url)} title="Скопировать ссылку" style={{ color: t2, backgroundColor: t2 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === (lnk.secondUrl || lnk.url) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
-                            </a>
-                          </div>
-                        </div>
-                        {adminControls}
-                      </div>
-                    );
-                  }
-                  const hCls = "transition-all duration-150 hover:brightness-115 hover:-translate-y-0.5";
-                  return (
-                    <div key={lnk.id} className={"flex items-center gap-2 " + (lnk.hidden ? "opacity-60" : "")}>
-                      <a href={lnk.url} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: c1, color: t1 }} className={"relative flex-1 min-w-0 group flex items-center gap-3 py-2.5 px-3.5 rounded-xl border border-black/15 " + hCls}>
-                        <div style={{ backgroundColor: t1 + "22", color: t1 }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
-                        <div className="flex-1 min-w-0 text-center">
-                          <div className="flex items-center justify-center gap-1.5"><span className="font-semibold text-sm truncate">{lnk.title}</span>{lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>
-                          <p style={{ color: t1 }} className="text-[11px] opacity-80 line-clamp-1">{b1.label}{lnk.subtitle ? " • " + lnk.subtitle : ""}</p>
-                        </div>
-                        <div className="w-8 flex items-center justify-end shrink-0"><button type="button" onClick={(e) => copyCardUrl(e, lnk.url)} title="Скопировать ссылку" style={{ color: t1, backgroundColor: t1 + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 cursor-pointer">{copiedUrl === lnk.url ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button></div>
-                      </a>
-                      {adminControls}
-                    </div>
-                  );
+                  const cCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
+                  const ctrls = adminOpen && !previewMode && (<div className="flex items-center gap-1 shrink-0"><button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} className={cCls}><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} className={cCls}><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => toggleCardHidden(e, lnk)} className={cCls}>{lnk.hidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5" />}</button><button type="button" onClick={(e) => openCardEdit(e, lnk)} className={cCls}><Edit2 className="w-3.5 h-3.5 text-[#2094C8]" /></button><button type="button" onClick={(e) => deleteCard(e, lnk)} className={cCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button></div>);
+                  return <LinkCard key={lnk.id} lnk={lnk} adminControls={ctrls} copiedUrl={copiedUrl} onCopy={copyCardUrl} dark={dark} />;
                 })}
               </div>
             </section>

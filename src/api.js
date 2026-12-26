@@ -26,9 +26,21 @@ export const BRANDS = {
 };
 
 export function getBrandBadgeStyle(brand) {
-  if (brand === "yukki") return { backgroundColor: "#E11D48", color: "#FFFFFF" };
-  if (brand === "webzaim" || brand === "akdm") return { backgroundColor: "#0284C7", color: "#FFFFFF" };
-  return { backgroundColor: "#475569", color: "#FFFFFF" };
+  if (brand === "yukki") return { backgroundColor: "#F4485E", color: "#FFFFFF" };
+  if (brand === "webzaim" || brand === "akdm") return { backgroundColor: "#2094C8", color: "#FFFFFF" };
+  return { backgroundColor: "#94A3B8", color: "#0F172A" };
+}
+
+export function getSubBarColor(hex, dark) {
+  const clean = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#334155";
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  const target = dark ? 22 : 235;
+  const ratio = 0.42;
+  const mix = (ch) => Math.round(ch * ratio + target * (1 - ratio));
+  const toH = (n) => n.toString(16).padStart(2, "0");
+  return "#" + toH(mix(r)) + toH(mix(g)) + toH(mix(b));
 }
 
 export function applyTone(hex, tone) {
