@@ -25,7 +25,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
   const handleSend = async (e) => {
     e.preventDefault();
     if (!title.trim() || !url.trim() || sending) return;
-    const ok = await onSubmit({ title: title.trim(), url: url.trim(), brand: brands[0] || "common", brands, author: author.trim(), comment: comment.trim() });
+    const ok = await onSubmit({ title: title.trim(), url: url.trim(), brand: brands.join(","), author: author.trim(), comment: comment.trim() });
     if (ok) { setDone(true); setTimeout(resetAndClose, 1100); }
   };
   const inputCls = "w-full px-3 py-2 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]");

@@ -51,7 +51,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   };
 
   const applySuggestion = (s) => {
-    const arr=Array.isArray(s.brands)&&s.brands.length?s.brands:[s.brand||"common"];const b=BRANDS[arr[0]]||BRANDS.common;
+    const arr=(s.brand||"common").split(",").filter(Boolean);const b=BRANDS[arr[0]]||BRANDS.common;
     setEditingLinkId("NEW");
     setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, brands: arr, title: s.title || "", subtitle: s.comment || "", url: s.url || "" });
     setSugOpen(false);
@@ -98,7 +98,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
         <div className={"mt-3 p-3 rounded-xl border space-y-2 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
           <div className="text-xs font-bold">Поступившие предложения ({suggestions.length})</div>
           {suggestions.length === 0 ? <div className="text-xs opacity-60 py-2">Новых предложений пока нет</div> : suggestions.map((s) => {
-            const arr=Array.isArray(s.brands)&&s.brands.length?s.brands:[s.brand||"common"];const bLbl=arr.map(x=>(BRANDS[x]||BRANDS.common).label).join(", ");
+            const arr=(s.brand||"common").split(",").filter(Boolean);const bLbl=arr.map(x=>(BRANDS[x]||BRANDS.common).label).join(", ");
             return (
               <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
                 <div className="flex items-center justify-between gap-2">
