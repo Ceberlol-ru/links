@@ -32,11 +32,11 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
             <div key={i} style={{ marginLeft: !isFirst ? "-8px" : undefined, clipPath: clip }} className="relative flex-1 min-w-0 flex flex-col group select-none">
               <a href={seg.u} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: bg, color: fg }} className={"relative z-10 flex items-center gap-2 py-2 px-3 border border-black/15 transition-all duration-150 group-hover:-translate-y-0.5 group-hover:brightness-110 " + roundTop}>
                 <div style={{ backgroundColor: fg + "22", color: fg }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1"><span className="font-semibold text-xs sm:text-sm truncate">{lnk.title}</span>{isLast && lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>{lnk.subtitle && <p style={{ color: fg }} className="text-[10.5px] opacity-85 truncate leading-tight">{lnk.subtitle}</p>}</div>
+                <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1"><span className="font-semibold text-sm sm:text-[15px] truncate">{lnk.title}</span>{isLast && lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>{lnk.subtitle && <p style={{ color: fg }} className="text-xs opacity-85 truncate leading-tight">{lnk.subtitle}</p>}</div>
                 <button type="button" onClick={(e) => onCopy(e, seg.u)} title="Скопировать ссылку" style={{ color: fg, backgroundColor: fg + "18" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-75 shrink-0 cursor-pointer">{copiedUrl === seg.u ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
               </a>
               <div style={{ backgroundColor: subBg }} className={"pointer-events-none relative z-0 -mt-2.5 pt-3 pb-1 px-3 border-x border-b border-black/15 flex items-center justify-evenly gap-1 " + roundBot}>
-                {seg.bs.map((bId) => { const br = BRANDS[bId] || BRANDS.common; return <span key={bId} style={getBrandBadgeStyle(bId)} className="text-[8px] font-extrabold tracking-wider px-2 py-[1.5px] rounded-full border border-black/15 leading-none">{br.label}</span>; })}
+                {seg.bs.map((bId) => { const br = BRANDS[bId] || BRANDS.common; return <span key={bId} style={getBrandBadgeStyle(bId)} className="text-[8px] font-extrabold tracking-wider px-2 py-[1.5px] rounded-full border opacity-85 leading-none">{br.label}</span>; })}
               </div>
             </div>
           );
