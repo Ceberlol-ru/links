@@ -42,7 +42,7 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
               <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-slate-700")}>Пароль доступа</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="password" value={pass} onChange={(e) => { setPass(e.target.value); if (e.target.value.trim() !== lastTried.current) lastTried.current = ""; }} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
+                <input type="text" autoComplete="off" style={{ WebkitTextSecurity: "disc" }} value={pass} onChange={(e) => { setPass(e.target.value); if (e.target.value.trim() !== lastTried.current) lastTried.current = ""; }} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
               </div>
             </div>
             {loading && <p className="text-xs text-center opacity-70">Проверка пароля...</p>}
