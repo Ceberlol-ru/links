@@ -25,7 +25,7 @@ export const BRANDS = {
   common: { id: "common", label: "ОБЩИЙ", badge: "О", defaultColor: "#334155", defaultTextColor: "#FFFFFF" }
 };
 
-export function getBrandBadgeStyle(b){return b==="yukki"?{backgroundColor:"transparent",color:"#F4485E",borderColor:"#F4485E"}:(b==="webzaim"||b==="akdm"?{backgroundColor:"transparent",color:"#38BDF8",borderColor:"#38BDF8"}:{backgroundColor:"transparent",color:"#94A3B8",borderColor:"#94A3B8"})}
+export function getBrandBadgeStyle(b){return{backgroundColor:b==="yukki"?"#F4485E":b==="webzaim"?"#0284C7":b==="akdm"?"#0D9488":"#334155",color:"#FFF",borderColor:"transparent"}}
 
 export function getSubBarColor(hex, dark) {
   const clean = /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex : "#334155";
