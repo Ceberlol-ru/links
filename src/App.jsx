@@ -9,7 +9,7 @@ import { SuggestModal } from "./SuggestModal";
 import { DiceWidget } from "./DiceWidget";
 import { StatsModal } from "./StatsModal";
 
-const SESSION_KEY = "exec_portal_session_v2";
+const SESSION_KEY = "exec_portal_session_v2";const getUid=()=>{let u=localStorage.getItem("exec_portal_uid");if(!u){u="u_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("exec_portal_uid",u);}return u;};
 
 export default function App() {
   const [dark, setDark] = useState(() => localStorage.getItem("exec_theme") === "dark");
@@ -45,11 +45,11 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [session]);
 
-  useEffect(()=>{if(!session?.userPassword)return;const sync=()=>{if(document.hidden)return;callPortalApi({action:"login",password:session.userPassword}).then(r=>{setSession(prev=>{const oldL=JSON.stringify(prev?.data?.links||[]);const newL=JSON.stringify(r.data?.links||[]);if(prev&&oldL!==newL){setSyncToast(true);setTimeout(()=>setSyncToast(false),5800);}const n={data:r.data,userPassword:r.userPassword||session.userPassword,suggestions:r.suggestions||[]};localStorage.setItem(SESSION_KEY,JSON.stringify(n));return n;});}).catch(e=>{if((e.message||"").includes("ноунейм")){localStorage.removeItem(SESSION_KEY);setSession(null);}});};sync();document.addEventListener("visibilitychange",sync);return()=>document.removeEventListener("visibilitychange",sync);},[session?.userPassword]);const handleLogin = useCallback(async (password) => {
+  useEffect(()=>{if(!session?.userPassword)return;const sync=()=>{if(document.hidden)return;callPortalApi({action:"login",password:session.userPassword,uid:getUid()}).then(r=>{setSession(prev=>{const oldL=JSON.stringify(prev?.data?.links||[]);const newL=JSON.stringify(r.data?.links||[]);if(prev&&oldL!==newL){setSyncToast(true);setTimeout(()=>setSyncToast(false),5800);}const n={data:r.data,userPassword:r.userPassword||session.userPassword,suggestions:r.suggestions||[],stats:r.stats||{}};localStorage.setItem(SESSION_KEY,JSON.stringify(n));return n;});}).catch(e=>{if((e.message||"").includes("ноунейм")){localStorage.removeItem(SESSION_KEY);setSession(null);}});};sync();document.addEventListener("visibilitychange",sync);return()=>document.removeEventListener("visibilitychange",sync);},[session?.userPassword]);const handleLogin = useCallback(async (password) => {
     setLoading(true); setError("");
     try {
-      const res = await callPortalApi({ action: "login", password });
-      const next = { data: res.data, userPassword: res.userPassword || password, suggestions: res.suggestions || [] };
+      const res = await callPortalApi({ action: "login", password, uid: getUid() });
+      const next = { data: res.data, userPassword: res.userPassword || password, suggestions: res.suggestions || [], stats: res.stats || {} };
       setSession(next); localStorage.setItem(SESSION_KEY, JSON.stringify(next));
     } catch (err) { setError("Похоже ты ноунейм - закрой вкладку"); } finally { setLoading(false); }
   }, []);
@@ -105,7 +105,7 @@ export default function App() {
       setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
     } catch (err) { alert(err.message || "Ошибка удаления"); }
   };
-  const openCardEdit = (e, lnk) => { e.preventDefault(); e.stopPropagation(); setAdminOpen(true); setExternalEditLink(lnk); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const handleResetStats=async(mode)=>{try{const r=await callPortalApi({action:"reset_stats",authPassword:session.userPassword,mode});const u={...session,stats:r.stats||{}};setSession(u);localStorage.setItem(SESSION_KEY,JSON.stringify(u));}catch(e){alert(e.message||"Ошибка");}};const trackClick=(linkId)=>{if(!session?.userPassword||!linkId)return;callPortalApi({action:"track",authPassword:session.userPassword,type:"click",linkId}).then(r=>{if(r.stats)setSession(p=>p?{...p,stats:r.stats}:p);}).catch(()=>{});};const openCardEdit = (e, lnk) => { e.preventDefault(); e.stopPropagation(); setAdminOpen(true); setExternalEditLink(lnk); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const filteredGroups = useMemo(() => {
     if (!session || !session.data) return [];
     const q = query.trim().toLowerCase();
@@ -153,7 +153,7 @@ export default function App() {
           </div>
         </header>
 
-        {adminOpen && !previewMode && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} />}
+        {adminOpen && !previewMode && <AdminPanel data={session.data} userPassword={session.userPassword} onSave={handleSaveData} onClose={() => setAdminOpen(false)} saving={saving} dark={dark} externalEditLink={externalEditLink} onClearExternalEdit={() => setExternalEditLink(null)} suggestions={session.suggestions || []} onDeleteSuggestion={handleDeleteSuggestion} onOpenStats={() => setStatsOpen(true)} />}
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-5">
           <div className="relative flex-1">
