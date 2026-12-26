@@ -34,11 +34,16 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
           const depth = dark ? "border border-white/10 border-b-2 border-b-black/45" : "border border-slate-900/15 border-b-[3px] border-b-slate-900/25";
           return (
             <div key={i} style={{ marginLeft: !isFirst ? "-8px" : undefined }} className="relative flex-1 min-w-0 group select-none transition-transform duration-150 hover:-translate-y-0.5">
-              <div className="absolute top-[5px] left-0 z-30 flex flex-col gap-[3px]">
+              <div className="absolute top-[5px] left-0 z-50 flex flex-col gap-[3px]">
                 {dots.map((bId, idx) => {
                   const slantShift = isFirst ? -5 : (6 - idx * 3.2);
                   const active = brandFilter === bId;
-                  return <button key={bId} type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (onSelectBrand) onSelectBrand(bId === "common" ? "all" : bId); }} title={"Фильтр: " + B_LBL[bId]} style={{ background: `radial-gradient(circle, ${B_HEX[bId]}F2 55%, ${B_HEX[bId]}88 100%)`, transform: `translateX(${slantShift}px)`, boxShadow: `0 0 4px ${B_HEX[bId]}99` }} className={"w-[10px] h-[10px] rounded-full opacity-90 hover:opacity-100 hover:scale-125 transition-transform cursor-pointer " + (active ? "ring-2 ring-white scale-110" : "")} />;
+                  return (
+                    <div key={bId} style={{ transform: `translateX(${slantShift}px)` }} className="relative group/dot">
+                      <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (onSelectBrand) onSelectBrand(bId === "common" ? "all" : bId); }} style={{ background: `radial-gradient(circle, ${B_HEX[bId]}F2 55%, ${B_HEX[bId]}88 100%)`, boxShadow: `0 0 4px ${B_HEX[bId]}99` }} className={"w-[10px] h-[10px] rounded-full opacity-90 hover:opacity-100 hover:scale-125 transition-transform cursor-pointer block " + (active ? "ring-2 ring-white scale-110" : "")} />
+                      <span className={"pointer-events-none opacity-0 group-hover/dot:opacity-100 transition-opacity duration-75 absolute " + (isFirst?"right-full mr-1.5 top-1/2 -translate-y-1/2 ":"bottom-full mb-1.5 left-1/2 -translate-x-1/2 ")+ "px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap border " + (dark ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-300 text-slate-800")}>{B_LBL[bId]}</span>
+                    </div>
+                  );
                 })}
               </div>
               <div style={{ clipPath: clip }} className="relative z-10 flex-1 min-w-0">
