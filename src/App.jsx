@@ -49,7 +49,7 @@ export default function App() {
       const res = await callPortalApi({ action: "login", password });
       const next = { data: res.data, userPassword: res.userPassword || password, suggestions: res.suggestions || [] };
       setSession(next); localStorage.setItem(SESSION_KEY, JSON.stringify(next));
-    } catch (err) { setError(err.message || "Похоже ты не ноунейм - закрой вкладку"); } finally { setLoading(false); }
+    } catch (err) { setError(err.message || "Похоже ты ноунейм - закрой вкладку"); } finally { setLoading(false); }
   }, []);
 
   const handleSaveData = async (nextData, nextUserPass) => {
