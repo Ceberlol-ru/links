@@ -4,7 +4,7 @@ import { X, Send, CheckSquare, Square } from "lucide-react";
 export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
-  const [brand,setBrand]=useState("common");
+  const [brand,setBrand]=useState("common");const [author,setAuthor]=useState("");const [comment,setComment]=useState("");const [done,setDone]=useState(false);
 
   const resetAndClose = () => {
     setTitle(""); setUrl(""); setBrand("common"); setAuthor(""); setComment(""); setDone(false);
