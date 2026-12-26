@@ -33,13 +33,13 @@ export default function App() {
   useEffect(() => {
     if (!session) return;
     let codes = [];
-    const target = ["KeyA", "KeyD", "KeyM", "KeyI", "KeyN", "KeyN"];
+    const target = ["KeyA", "KeyD", "KeyM", "KeyI", "KeyN"];
     const onKey = (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (!e.code) return;
       codes = codes.concat(e.code).slice(-6);
-      if (codes.length === 6 && codes.every((c, i) => c === target[i])) { codes = []; setAdminOpen(true); }
+      if (codes.length === 5 && codes.every((c, i) => c === target[i])) { codes = []; setAdminOpen(true); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -145,7 +145,7 @@ export default function App() {
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setSuggestOpen(true)} className={"h-[34px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}><Plus className="w-3.5 h-3.5 text-[#2094C8]" /> Добавить ссылку</button>
             {adminOpen && <button type="button" onClick={() => setPreviewMode(!previewMode)} className={"h-[34px] px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer " + (previewMode ? "bg-amber-500 text-white border-amber-500" : (dark ? "bg-slate-900 border-slate-700 text-slate-200" : "bg-white border-slate-300 text-slate-700"))}><Eye className="w-3.5 h-3.5" /> {previewMode ? "В админку" : "Предпросмотр"}</button>}
-            {adminOpen && <button type="button" onClick={() => { setAdminOpen(false); setPreviewMode(false); }} title="Закрыть админку" className="p-2 rounded-lg border bg-[#2094C8] text-white border-[#2094C8] cursor-pointer"><Shield className="w-4 h-4" /></button>}
+            
             <button type="button" onClick={() => setDark(!dark)} className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200" : "bg-white border-slate-300 text-slate-700")}>{dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}</button>
             <button type="button" onClick={() => { localStorage.removeItem(SESSION_KEY); setSession(null); setAdminOpen(false); setPreviewMode(false); }} title="Выйти" className={"p-2 rounded-lg border cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400" : "bg-white border-slate-300 text-slate-500 hover:text-rose-600")}>
               <LogOut className="w-4 h-4" />
