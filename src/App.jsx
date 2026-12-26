@@ -32,14 +32,17 @@ export default function App() {
 
   useEffect(() => {
     if (!session) return;
-    let codes = [];
-    const target = ["KeyA", "KeyD", "KeyM", "KeyI", "KeyN"];
+    let buf = ""; let lastT = 0;
+    const map = { KeyA:"a", KeyD:"d", KeyM:"m", KeyI:"i", KeyN:"n", a:"a", d:"d", m:"m", i:"i", n:"n", ф:"a", в:"d", ь:"m", ш:"i", т:"n" };
     const onKey = (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (!e.code) return;
-      codes = codes.concat(e.code).slice(-6);
-      if (codes.length === 5 && codes.every((c, i) => c === target[i])) { codes = []; setAdminOpen(true); }
+      const ch = map[e.code] || map[(e.key || "").toLowerCase()];
+      if (!ch) return;
+      const now = Date.now();
+      buf = (now - lastT > 2000 ? "" : buf) + ch;
+      lastT = now;
+      if (buf.endsWith("admin")) { buf = ""; setAdminOpen(true); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
