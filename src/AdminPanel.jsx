@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, X, KeyRound, FolderPlus, Check, CheckSquare, Square, Columns2, Eye, EyeOff, Inbox, ArrowUpRight, Copy, ChevronDown, ChevronRight } from "lucide-react";
 import { BRANDS, COLOR_PRESETS, TEXT_COLOR_PRESETS, getBrandColor, getTextColor } from "./api";
 import { ICON_NAMES, DynamicIcon } from "./icons";
 
