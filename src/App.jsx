@@ -43,7 +43,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [session]);
 
-  const handleLogin = useCallback(async (password) => {
+  useEffect(()=>{if(!session?.userPassword)return;callPortalApi({action:"login",password:session.userPassword}).then(r=>{const n={data:r.data,userPassword:r.userPassword||session.userPassword,suggestions:r.suggestions||[]};setSession(n);localStorage.setItem(SESSION_KEY,JSON.stringify(n));}).catch(e=>{if((e.message||"").includes("ноунейм")){localStorage.removeItem(SESSION_KEY);setSession(null);}});},[]);const handleLogin = useCallback(async (password) => {
     setLoading(true); setError("");
     try {
       const res = await callPortalApi({ action: "login", password });
