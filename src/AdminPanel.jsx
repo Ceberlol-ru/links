@@ -46,7 +46,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
       mode: lnk.mode || "single", hidden: Boolean(lnk.hidden),
       brands: Array.isArray(lnk.brands) ? lnk.brands : [lnk.brand || "yukki"], color: c1, tone: typeof lnk.tone === "number" ? lnk.tone : 85, textColor: getTextColor(lnk.brand, lnk.textColor, c1),
       secondBrand: b2, secondBrands: Array.isArray(lnk.secondBrands) ? lnk.secondBrands : [b2], secondColor: c2, secondTone: typeof lnk.secondTone === "number" ? lnk.secondTone : 85, secondTextColor: getTextColor(b2, lnk.secondTextColor, c2),
-      secondUrl: lnk.secondUrl || ""
+      secondUrl: lnk.secondUrl || "", thirdUrl: lnk.thirdUrl || ""
     });
   };
 

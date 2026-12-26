@@ -1,8 +1,8 @@
 import { LinkCard } from "./LinkCard";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, Copy, Check, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus, RefreshCw } from "lucide-react";
-import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi } from "./api";
-import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
+import { Search, Sun, Moon, LogOut, Check, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus, RefreshCw } from "lucide-react";
+import { callPortalApi } from "./api";
+import { YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
 import { AdminPanel } from "./AdminPanel";
 import { SuggestModal } from "./SuggestModal";
