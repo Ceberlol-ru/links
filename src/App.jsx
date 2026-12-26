@@ -1,6 +1,6 @@
 import { LinkCard } from "./LinkCard";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { Search, Sun, Moon, LogOut, Copy, Check, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
+import { Search, Sun, Moon, LogOut, Copy, Check, Shield, X, Edit2, Eye, EyeOff, ArrowUp, ArrowDown, Trash2, Plus, RefreshCw } from "lucide-react";
 import { BRANDS, getBrandColor, getTextColor, getBrandBadgeStyle, callPortalApi } from "./api";
 import { DynamicIcon, YukkiLogo, WebzaimLogo } from "./icons";
 import { LoginScreen } from "./LoginScreen";
@@ -19,7 +19,7 @@ export default function App() {
   const [brandFilter, setBrandFilter] = useState("all");
   const [adminOpen, setAdminOpen] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState("");
+  const [copiedUrl, setCopiedUrl] = useState("");const [syncToast, setSyncToast] = useState(false);
   const copyCardUrl = (e, url) => { e.preventDefault(); e.stopPropagation(); if (!url) return; navigator.clipboard.writeText(url); setCopiedUrl(url); setTimeout(() => setCopiedUrl((cur) => cur === url ? "" : cur), 1600); };
   const [externalEditLink, setExternalEditLink] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -43,7 +43,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [session]);
 
-  useEffect(()=>{if(!session?.userPassword)return;callPortalApi({action:"login",password:session.userPassword}).then(r=>{const n={data:r.data,userPassword:r.userPassword||session.userPassword,suggestions:r.suggestions||[]};setSession(n);localStorage.setItem(SESSION_KEY,JSON.stringify(n));}).catch(e=>{if((e.message||"").includes("ноунейм")){localStorage.removeItem(SESSION_KEY);setSession(null);}});},[]);const handleLogin = useCallback(async (password) => {
+  useEffect(()=>{if(!session?.userPassword)return;const sync=()=>{if(document.hidden)return;callPortalApi({action:"login",password:session.userPassword}).then(r=>{setSession(prev=>{const oldL=JSON.stringify(prev?.data?.links||[]);const newL=JSON.stringify(r.data?.links||[]);if(prev&&oldL!==newL){setSyncToast(true);setTimeout(()=>setSyncToast(false),3800);}const n={data:r.data,userPassword:r.userPassword||session.userPassword,suggestions:r.suggestions||[]};localStorage.setItem(SESSION_KEY,JSON.stringify(n));return n;});}).catch(e=>{if((e.message||"").includes("ноунейм")){localStorage.removeItem(SESSION_KEY);setSession(null);}});};sync();document.addEventListener("visibilitychange",sync);return()=>document.removeEventListener("visibilitychange",sync);},[session?.userPassword]);const handleLogin = useCallback(async (password) => {
     setLoading(true); setError("");
     try {
       const res = await callPortalApi({ action: "login", password });
@@ -183,7 +183,7 @@ export default function App() {
       <div className={"fixed bottom-3 left-4 z-20 text-[11px] select-none " + (dark ? "text-slate-400" : "text-slate-600")}>Создал и редактирует: Григорьев Сергей</div>
       <SuggestModal open={suggestOpen} onClose={() => setSuggestOpen(false)} onSubmit={handleSuggestSubmit} sending={suggestSending} dark={dark} />
       {copiedUrl && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 border border-emerald-400/40"><Check className="w-3.5 h-3.5" /> Ссылка скопирована</div>}
-      <DiceWidget dark={dark} />
+      <div className={"pointer-events-none fixed top-4 right-4 z-50 px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all duration-300 "+(syncToast?"opacity-100 translate-y-0 ":"opacity-0 -translate-y-2 ")+(dark?"bg-slate-900 border-slate-700 text-slate-100":"bg-white border-slate-300 text-slate-800")}><RefreshCw className="w-3.5 h-3.5 text-[#2094C8] shrink-0" /><span>Обновил страницу. Появились новые ссылки.</span></div><DiceWidget dark={dark} />
     </div>
   );
 }
