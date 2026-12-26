@@ -51,16 +51,15 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   };
 
   const applySuggestion = (s) => {
-    const titles = (s.title || "").split(" || ").map((x) => x.trim());
-    const urls = (s.url || "").split(" || ").map((x) => x.trim());
+    const cleanTitle = (s.title || "").split(" || ")[0].trim();
+    const urls = (s.url || "").split(" || ").map((x) => x.trim()).filter(Boolean);
     const bParts = (s.brand || "common").split(" || ");
     const b1 = (bParts[0] || "common").split(",").filter(Boolean);
     const b2 = (bParts[1] || "webzaim").split(",").filter(Boolean);
     const b3 = (bParts[2] || "akdm").split(",").filter(Boolean);
-    const mode = titles.length >= 3 ? "triple" : (titles.length === 2 ? "double" : "single");
-    const sub = [s.comment, titles.length > 1 ? titles.slice(1).join(" / ") : ""].filter(Boolean).join(" • ");
+    const mode = urls.length >= 3 ? "triple" : (urls.length === 2 ? "double" : "single");
     setEditingLinkId("NEW");
-    setLinkForm({ ...EMPTY_FORM, mode, groupId: (groups[0] && groups[0].id) || "", brand: (BRANDS[b1[0]] || BRANDS.common).id, brands: b1, title: titles[0] || "", subtitle: sub, url: urls[0] || "", secondBrand: (BRANDS[b2[0]] || BRANDS.webzaim).id, secondBrands: b2, secondUrl: urls[1] || "", thirdBrand: (BRANDS[b3[0]] || BRANDS.akdm).id, thirdBrands: b3, thirdUrl: urls[2] || "" });
+    setLinkForm({ ...EMPTY_FORM, mode, groupId: (groups[0] && groups[0].id) || "", brand: (BRANDS[b1[0]] || BRANDS.common).id, brands: b1, title: cleanTitle, subtitle: "", url: urls[0] || "", secondBrand: (BRANDS[b2[0]] || BRANDS.webzaim).id, secondBrands: b2, secondUrl: urls[1] || "", thirdBrand: (BRANDS[b3[0]] || BRANDS.akdm).id, thirdBrands: b3, thirdUrl: urls[2] || "" });
     setSugOpen(false);
   };
   const toggleBrandArr = (field, fallbackField, id) => {
@@ -108,15 +107,10 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
             return (
               <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-bold truncate">{s.title} <span className="opacity-60 font-normal">({bLbl})</span>{s.author && <span className="ml-1.5 font-semibold text-[#F4485E] dark:text-[#FB7185]">• от {s.author}</span>}</div>
+                  <div className="font-bold truncate">{(s.title || "").split(" || ")[0]} <span className="opacity-60 font-normal">({bLbl})</span>{s.author && <span className="ml-1.5 font-semibold text-[#F4485E] dark:text-[#FB7185]">• от {s.author}</span>}</div>
                   <span className="text-[10px] opacity-50 shrink-0">{s.createdAt}</span>
                 </div>
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline truncate flex items-center gap-1">{s.url} <ArrowUpRight className="w-3 h-3 shrink-0" /></a>
-                  <button type="button" onClick={() => copySugUrl(s.id, s.url)} title="Скопировать ссылку" className={"p-1 rounded border shrink-0 cursor-pointer " + (copiedId === s.id ? "border-emerald-500 text-emerald-500" : "border-slate-300 dark:border-slate-700 opacity-75 hover:opacity-100")}>
-                    {copiedId === s.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  </button>
-                </div>
+                <div className="space-y-1">{(s.url || "").split(" || ").filter(Boolean).map((u, i) => (<div key={i} className="flex items-center gap-1.5 min-w-0"><a href={u} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline truncate flex items-center gap-1 flex-1 min-w-0">{u} <ArrowUpRight className="w-3 h-3 shrink-0" /></a><button type="button" onClick={() => copySugUrl(s.id + "_" + i, u)} title="Скопировать ссылку" className={"p-1 rounded border shrink-0 cursor-pointer " + (copiedId === s.id + "_" + i ? "border-emerald-500 text-emerald-500" : "border-slate-300 dark:border-slate-700 opacity-75 hover:opacity-100")}>{copiedId === s.id + "_" + i ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}</button></div>))}</div>
                 {s.comment && <div className="opacity-75 italic">«{s.comment}»</div>}
                 <div className="flex justify-end gap-1.5 pt-1">
                   <button type="button" onClick={() => applySuggestion(s)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium cursor-pointer">В форму</button>
