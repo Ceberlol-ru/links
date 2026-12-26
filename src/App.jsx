@@ -165,14 +165,14 @@ export default function App() {
           </div>
         </div>
         <main className="space-y-5">
-          {filteredGroups.map((grp) => (
+          {filteredGroups.map((grp, gIdx) => (
             <section key={grp.id}>
               <h2 className={"text-xs font-bold uppercase tracking-wider mb-2.5 px-1 " + (dark ? "text-slate-400" : "text-slate-600")}>{grp.title}</h2>
               <div className="space-y-2.5">
-                {grp.items.map((lnk) => {
+                {grp.items.map((lnk, lIdx) => {
                   const cCls = dark ? "p-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" : "p-1.5 rounded-lg bg-white/95 border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer";
                   const ctrls = adminOpen && !previewMode && (<div className="flex items-center gap-1 shrink-0"><button type="button" onClick={(e) => moveCardInGroup(e, lnk, -1)} className={cCls}><ArrowUp className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => moveCardInGroup(e, lnk, 1)} className={cCls}><ArrowDown className="w-3.5 h-3.5" /></button><button type="button" onClick={(e) => toggleCardHidden(e, lnk)} className={cCls}>{lnk.hidden ? <EyeOff className="w-3.5 h-3.5 text-amber-500" /> : <Eye className="w-3.5 h-3.5" />}</button><button type="button" onClick={(e) => openCardEdit(e, lnk)} className={cCls}><Edit2 className="w-3.5 h-3.5 text-[#2094C8]" /></button><button type="button" onClick={(e) => deleteCard(e, lnk)} className={cCls}><Trash2 className="w-3.5 h-3.5 text-rose-500" /></button></div>);
-                  return <LinkCard key={lnk.id} lnk={lnk} adminControls={ctrls} copiedUrl={copiedUrl} onCopy={copyCardUrl} dark={dark} />;
+                  return <LinkCard key={lnk.id} lnk={lnk} adminControls={ctrls} copiedUrl={copiedUrl} onCopy={copyCardUrl} dark={dark} isFirstCard={gIdx === 0 && lIdx === 0} />;
                 })}
               </div>
             </section>
