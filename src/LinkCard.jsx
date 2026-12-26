@@ -9,7 +9,7 @@ const B_LBL = { yukki: "ЮККИ", webzaim: "ВЕБЗАЙМ", akdm: "АКДМ", 
 export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand, onTrackClick }) {
   const [showTip, setShowTip] = useState(false);
   useEffect(() => {
-    if (!isFirstCard) return;
+    const d=new Date().toDateString();if(!isFirstCard||localStorage.getItem("exec_copy_tip_day")===d)return;localStorage.setItem("exec_copy_tip_day",d);
     const t1 = setTimeout(() => setShowTip(true), 400);
     const t2 = setTimeout(() => setShowTip(false), 4800);
     return () => { clearTimeout(t1); clearTimeout(t2); };
