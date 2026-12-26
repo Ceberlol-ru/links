@@ -4,40 +4,17 @@ import { X, Send, CheckSquare, Square } from "lucide-react";
 export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
-  const [yukki, setYukki] = useState(false);
-  const [webzaim, setWebzaim] = useState(false);
-  const [common, setCommon] = useState(true);
-  const [author, setAuthor] = useState("");
-  const [comment, setComment] = useState("");
-  const [done, setDone] = useState(false);
-
-  if (!open) return null;
-
-  const toggleYukki = () => {
-    const nextY = !yukki;
-    if (nextY && webzaim) { setYukki(false); setWebzaim(false); setCommon(true); }
-    else { setYukki(nextY); setCommon(!nextY && !webzaim); }
-  };
-
-  const toggleWebzaim = () => {
-    const nextW = !webzaim;
-    if (nextW && yukki) { setYukki(false); setWebzaim(false); setCommon(true); }
-    else { setWebzaim(nextW); setCommon(!nextW && !yukki); }
-  };
-
-  const toggleCommon = () => {
-    setYukki(false); setWebzaim(false); setCommon(true);
-  };
+  const [brand,setBrand]=useState("common");
 
   const resetAndClose = () => {
-    setTitle(""); setUrl(""); setYukki(false); setWebzaim(false); setCommon(true); setAuthor(""); setComment(""); setDone(false);
+    setTitle(""); setUrl(""); setBrand("common"); setAuthor(""); setComment(""); setDone(false);
     onClose();
   };
 
   const handleSend = async (e) => {
     e.preventDefault();
     if (!title.trim() || !url.trim() || sending) return;
-    const brand = yukki ? "yukki" : (webzaim ? "webzaim" : "common");
+    
     const ok = await onSubmit({ title: title.trim(), url: url.trim(), brand, author: author.trim(), comment: comment.trim() });
     if (ok) {
       setDone(true);
@@ -68,18 +45,7 @@ export function SuggestModal({ open, onClose, onSubmit, sending, dark }) {
             </div>
             <div>
               <div className="text-xs font-semibold mb-1.5 opacity-80">Для какого бренда ссылка?</div>
-              <div className="grid grid-cols-3 gap-2">
-                <button type="button" onClick={toggleYukki} className={"flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer " + (yukki ? "bg-[#F4485E] text-white border-[#F4485E]" : "border-slate-300 dark:border-slate-700 opacity-80")}>
-                  {yukki ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />} ЮККИ
-                </button>
-                <button type="button" onClick={toggleWebzaim} className={"flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer " + (webzaim ? "bg-[#2094C8] text-white border-[#2094C8]" : "border-slate-300 dark:border-slate-700 opacity-80")}>
-                  {webzaim ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />} ВЕБЗАЙМ
-                </button>
-                <button type="button" onClick={toggleCommon} className={"flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer " + (common ? "bg-slate-600 text-white border-slate-600" : "border-slate-300 dark:border-slate-700 opacity-80")}>
-                  {common ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />} Общая
-                </button>
-              </div>
-            </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{[["yukki","ЮККИ","bg-[#F4485E] border-[#F4485E]"],["webzaim","ВЕБЗАЙМ","bg-[#2094C8] border-[#2094C8]"],["akdm","АКДМ","bg-[#2094C8] border-[#2094C8]"],["common","Общая","bg-slate-600 border-slate-600"]].map(([id,l,c])=><button key={id} type="button" onClick={()=>setBrand(brand===id&&id!=="common"?"common":id)} className={"flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl border text-xs font-bold cursor-pointer "+(brand===id?c+" text-white":"border-slate-300 dark:border-slate-700 opacity-80")}>{brand===id?<CheckSquare className="w-3.5 h-3.5"/>:<Square className="w-3.5 h-3.5"/>} {l}</button>)}</div></div>
             <div>
               <label className="block text-xs font-semibold mb-1 opacity-80">От кого (необязательно)</label>
               <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Оставь имя, если будут вопросы по ссылке" className={inputCls} />
