@@ -23,7 +23,7 @@ function rollBoosted() {
 }
 
 export function DiceWidget({ dark }) {
-  const [dice, setDice] = useState([6, 6, 6]);
+  const [dice, setDice] = useState(()=>[0,0,0].map(()=>Math.floor(Math.random()*6)+1));
   const [rolling, setRolling] = useState(false);
   const [badge, setBadge] = useState("");
   const timerRef = useRef(null);
