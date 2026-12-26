@@ -51,9 +51,16 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
   };
 
   const applySuggestion = (s) => {
-    const arr=(s.brand||"common").split(",").filter(Boolean);const b=BRANDS[arr[0]]||BRANDS.common;
+    const titles = (s.title || "").split(" || ").map((x) => x.trim());
+    const urls = (s.url || "").split(" || ").map((x) => x.trim());
+    const bParts = (s.brand || "common").split(" || ");
+    const b1 = (bParts[0] || "common").split(",").filter(Boolean);
+    const b2 = (bParts[1] || "webzaim").split(",").filter(Boolean);
+    const b3 = (bParts[2] || "akdm").split(",").filter(Boolean);
+    const mode = titles.length >= 3 ? "triple" : (titles.length === 2 ? "double" : "single");
+    const sub = [s.comment, titles.length > 1 ? titles.slice(1).join(" / ") : ""].filter(Boolean).join(" • ");
     setEditingLinkId("NEW");
-    setLinkForm({ ...EMPTY_FORM, groupId: (groups[0] && groups[0].id) || "", brand: b.id, brands: arr, title: s.title || "", subtitle: s.comment || "", url: s.url || "" });
+    setLinkForm({ ...EMPTY_FORM, mode, groupId: (groups[0] && groups[0].id) || "", brand: (BRANDS[b1[0]] || BRANDS.common).id, brands: b1, title: titles[0] || "", subtitle: sub, url: urls[0] || "", secondBrand: (BRANDS[b2[0]] || BRANDS.webzaim).id, secondBrands: b2, secondUrl: urls[1] || "", thirdBrand: (BRANDS[b3[0]] || BRANDS.akdm).id, thirdBrands: b3, thirdUrl: urls[2] || "" });
     setSugOpen(false);
   };
   const toggleBrandArr = (field, fallbackField, id) => {
@@ -97,7 +104,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
         <div className={"mt-3 p-3 rounded-xl border space-y-2 " + (dark ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300")}>
           <div className="text-xs font-bold">Поступившие предложения ({suggestions.length})</div>
           {suggestions.length === 0 ? <div className="text-xs opacity-60 py-2">Новых предложений пока нет</div> : suggestions.map((s) => {
-            const arr=(s.brand||"common").split(",").filter(Boolean);const bLbl=arr.map(x=>(BRANDS[x]||BRANDS.common).label).join(", ");
+            const bLbl=(s.brand||"common").split(" || ").map(p=>p.split(",").filter(Boolean).map(x=>(BRANDS[x]||BRANDS.common).label).join(", ")).join(" / ");
             return (
               <div key={s.id} className={"p-2.5 rounded-lg border text-xs space-y-1.5 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
                 <div className="flex items-center justify-between gap-2">
