@@ -68,7 +68,7 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
       {isFirstCard && !adminControls && (
         <div className={"pointer-events-none hidden xl:flex items-center gap-1.5 absolute right-full mr-3.5 top-3 whitespace-nowrap px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-500 " + (showBrandTip ? "opacity-100 translate-x-0 " : "opacity-0 translate-x-2 ") + (dark ? "bg-slate-900 border-slate-700 text-slate-300" : "bg-white border-slate-300 text-slate-700")}>
           
-          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#F4485E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#29A8E0]" /><span className="w-2.5 h-2.5 rounded-full bg-[#1A78A8]" /></span>
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#F4485E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#29A8E0]" /><span className="w-2.5 h-2.5 rounded-full bg-[#1A78A8]" /><span className="w-2.5 h-2.5 rounded-full bg-[#94A3B8]" /></span>
           <span>указывают, какому бренду принадлежит ссылка</span>
         </div>
       )}
