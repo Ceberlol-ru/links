@@ -62,8 +62,7 @@ export default function App() {
     setSaving(true);
     try {
       await callPortalApi({ action: "save", authPassword: session.userPassword, data: nextData, newUserPassword: nextUserPass });
-      const updated = { ...session, data: nextData, userPassword: nextUserPass || session.userPassword };
-      setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      setSession(prev=>{const u={...prev,data:nextData,userPassword:nextUserPass||prev.userPassword};localStorage.setItem(SESSION_KEY,JSON.stringify(u));return u;});
     } catch (err) { alert(err.message || "Ошибка сохранения"); } finally { setSaving(false); }
   };
 
@@ -96,8 +95,7 @@ export default function App() {
     setSuggestSending(true);
     try {
       const res = await callPortalApi({ action: "suggest", authPassword: session.userPassword, suggestion });
-      const updated = { ...session, suggestions: res.suggestions || [] };
-      setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      setSession(prev=>{const u={...prev,suggestions:res.suggestions||[]};localStorage.setItem(SESSION_KEY,JSON.stringify(u));return u;});
       return true;
     } catch (err) { alert(err.message || "Ошибка отправки"); return false; } finally { setSuggestSending(false); }
   };
@@ -105,8 +103,7 @@ export default function App() {
   const handleDeleteSuggestion = async (id) => {
     try {
       const res = await callPortalApi({ action: "delete_suggestion", authPassword: session.userPassword, id });
-      const updated = { ...session, suggestions: res.suggestions || [] };
-      setSession(updated); localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      setSession(prev=>{const u={...prev,suggestions:res.suggestions||[]};localStorage.setItem(SESSION_KEY,JSON.stringify(u));return u;});
     } catch (err) { alert(err.message || "Ошибка удаления"); }
   };
   const handleResetStats=async(mode)=>{try{const r=await callPortalApi({action:"reset_stats",authPassword:session.userPassword,mode});const u={...session,stats:r.stats||{}};setSession(u);localStorage.setItem(SESSION_KEY,JSON.stringify(u));}catch(e){alert(e.message||"Ошибка");}};const trackClick=(linkId)=>{if(!session?.userPassword||!linkId)return;callPortalApi({action:"track",authPassword:session.userPassword,type:"click",linkId}).then(r=>{if(r.stats)setSession(p=>p?{...p,stats:r.stats}:p);}).catch(()=>{});};const openCardEdit = (e, lnk) => { e.preventDefault(); e.stopPropagation(); setAdminOpen(true); setExternalEditLink(lnk); window.scrollTo({ top: 0, behavior: "smooth" }); };
