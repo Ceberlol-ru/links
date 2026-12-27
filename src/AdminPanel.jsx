@@ -48,7 +48,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
       mode: lnk.mode || "single", hidden: Boolean(lnk.hidden),
       brands: Array.isArray(lnk.brands) ? lnk.brands : [lnk.brand || "yukki"], color: c1, tone: typeof lnk.tone === "number" ? lnk.tone : 85, textColor: getTextColor(lnk.brand, lnk.textColor, c1),
       secondBrand: b2, secondBrands: Array.isArray(lnk.secondBrands) ? lnk.secondBrands : [b2], secondColor: c2, secondTone: typeof lnk.secondTone === "number" ? lnk.secondTone : 85, secondTextColor: getTextColor(b2, lnk.secondTextColor, c2),
-      secondUrl: lnk.secondUrl || "", thirdUrl: lnk.thirdUrl || ""
+      secondUrl: lnk.secondUrl || "", thirdBrands: Array.isArray(lnk.thirdBrands) ? lnk.thirdBrands : [b3], thirdUrl: lnk.thirdUrl || ""
     });
   };
 
@@ -70,7 +70,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
     setLinkForm({ ...linkForm, [field]: next, [fallbackField]: next[0] });
   };
   const saveLinkForm = async () => {
-    if (!linkForm.title.trim() || !linkForm.url.trim()) return;
+    if (saving || !linkForm.title.trim() || !linkForm.url.trim()) return;
     const clean = { ...linkForm, title: linkForm.title.trim(), subtitle: (linkForm.subtitle || "").trim(), url: linkForm.url.trim(), secondUrl: (linkForm.secondUrl || "").trim(), thirdUrl: (linkForm.thirdUrl || "").trim() };
     const curLinks = data.links || [];
     const nextLinks = editingLinkId === "NEW" ? [...curLinks, { ...clean, id: "lnk_" + Date.now() }] : curLinks.map((l) => l.id === editingLinkId ? clean : l);
@@ -81,7 +81,7 @@ export function AdminPanel({ data, userPassword, onSave, onClose, saving, dark, 
       <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-neutral-700">
         <div className="font-bold text-base">Режим администратора</div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => onSave({ groups, links: data.links || [], acceptedSuggestions: data.acceptedSuggestions || [] }, newUserPass.trim())} disabled={saving} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"><Save className="w-3.5 h-3.5" /><span>{saving ? "Сохранение..." : "Сохранить"}</span></button>
+          <button type="button" onClick={() => onSave({ groups, links: (data.links || []).filter(l => groups.some(g => g.id === l.groupId)), acceptedSuggestions: data.acceptedSuggestions || [] }, newUserPass.trim())} disabled={saving} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"><Save className="w-3.5 h-3.5" /><span>{saving ? "Сохранение..." : "Сохранить"}</span></button>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg border border-slate-300 dark:border-neutral-600 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
       </div>

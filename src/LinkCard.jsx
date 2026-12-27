@@ -7,7 +7,7 @@ import { DynamicIcon } from "./icons";
 const B_ORDER = ["yukki", "webzaim", "akdm", "common"];
 const B_HEX = { yukki: "#F4485E", webzaim: "#29A8E0", akdm: "#1A78A8", common: "#94A3B8" };
 const B_LBL = { yukki: "ЮККИ", webzaim: "ВЕБЗАЙМ", akdm: "АКДМ", common: "Все бренды" };
-export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand, onTrackClick }) {
+export const LinkCard = React.memo(function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstCard, brandFilter, onSelectBrand, onTrackClick }) {
   const [showTip, setShowTip] = useState(false);
   const [showBrandTip, setShowBrandTip] = useState(false);
   const [tip, setTip] = useState(null);
@@ -80,4 +80,4 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
       )}
     </div>
   );
-}
+});
