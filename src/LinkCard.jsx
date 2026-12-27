@@ -43,7 +43,7 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
           const dots = (sortedBs.length ? sortedBs : ["common"]).slice(0, 4);
           const clip = !multi ? undefined : (isFirst ? "polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%)" : (isLast ? "polygon(14px 0, 100% 0, 100% 100%, 0 100%)" : "polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%)"));
           const roundBtn = !multi ? "rounded-lg" : (isFirst ? "rounded-l-lg pr-5" : (isLast ? "rounded-r-lg pl-6" : "pl-6 pr-5"));
-          const depth = dark ? "border border-white/10 border-b-2 border-b-black/45" : "border border-slate-900/15 border-b-[3px] border-b-slate-900/25";
+          const depth = dark ? "border border-white/10 border-b-2 border-b-black/45" : "border border-neutral-800/15 border-b-[3px] border-b-neutral-800/25";
           return (
             <div key={i} style={{ marginLeft: !isFirst ? "-8px" : undefined }} className="relative flex-1 min-w-0 group select-none transition-transform duration-150 hover:-translate-y-0.5">
               <div className="absolute top-[5px] left-0 z-30 flex flex-col gap-[3px]">
@@ -54,9 +54,9 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
                 })}
               </div>
               <div style={{ clipPath: clip }} className="relative z-10 flex-1 min-w-0">
-                <a href={seg.u} onClick={() => onTrackClick && onTrackClick(lnk.id)} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: bg, color: fg }} className={"h-[52px] flex items-center gap-2.5 px-3.5 transition-all duration-150 group-hover:brightness-105 " + depth + " " + roundBtn}>
-                  <div style={{ backgroundColor: fg + "22", color: fg }} className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-3.5 h-3.5" /></div>
-                  <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1"><span className="font-semibold text-[15px] sm:text-base truncate leading-tight">{lnk.title}</span>{isLast && lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>{lnk.subtitle && <p style={{ color: fg }} className="text-xs opacity-85 truncate leading-none mt-0.5">{lnk.subtitle}</p>}</div>
+                <a href={seg.u} onClick={() => onTrackClick && onTrackClick(lnk.id)} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: bg, color: fg }} className={"h-[58px] flex items-center gap-2.5 pl-2.5 pr-3.5 transition-all duration-150 group-hover:brightness-105 " + depth + " " + roundBtn}>
+                  <div style={{ backgroundColor: fg + "22", color: fg }} className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"><DynamicIcon name={lnk.icon} className="w-4 h-4" /></div>
+                  <div className="flex-1 min-w-0 text-center"><div className="flex items-center justify-center gap-1"><span className="font-semibold text-base sm:text-[17px] truncate leading-tight">{lnk.title}</span>{isLast && lnk.hidden && <EyeOff className="w-3.5 h-3.5 opacity-80 shrink-0" />}</div>{lnk.subtitle && <p style={{ color: fg }} className="text-[13px] opacity-85 truncate leading-none mt-0.5">{lnk.subtitle}</p>}</div>
                   <button type="button" onClick={(e) => { onCopy(e, seg.u); onTrackClick && onTrackClick(lnk.id); }} title="Скопировать ссылку" style={{ color: fg, backgroundColor: fg + "0D" }} className="p-1.5 rounded-lg hover:opacity-100 opacity-55 shrink-0 cursor-pointer">{copiedUrl === seg.u ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}</button>
                 </a>
               </div>
@@ -64,16 +64,16 @@ export function LinkCard({ lnk, adminControls, copiedUrl, onCopy, dark, isFirstC
           );
         })}
       </div>{adminControls}
-      {tip && createPortal(<div style={{ left: tip.x, top: tip.y - 6 }} className={"pointer-events-none fixed -translate-x-1/2 -translate-y-full z-[9999] px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border " + (dark ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-300 text-slate-800")}>{tip.text}</div>, document.body)}
+      {tip && createPortal(<div style={{ left: tip.x, top: tip.y - 6 }} className={"pointer-events-none fixed -translate-x-1/2 -translate-y-full z-[9999] px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap border " + (dark ? "bg-neutral-800 border-neutral-600 text-slate-100" : "bg-white border-slate-300 text-neutral-700")}>{tip.text}</div>, document.body)}
       {isFirstCard && !adminControls && (
-        <div className={"pointer-events-none hidden xl:flex items-center gap-1.5 absolute right-full mr-3.5 top-3 whitespace-nowrap px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-500 " + (showBrandTip ? "opacity-100 translate-x-0 " : "opacity-0 translate-x-2 ") + (dark ? "bg-slate-900 border-slate-700 text-slate-300" : "bg-white border-slate-300 text-slate-700")}>
+        <div className={"pointer-events-none hidden xl:flex items-center gap-1.5 absolute right-full mr-3.5 top-3 whitespace-nowrap px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-500 " + (showBrandTip ? "opacity-100 translate-x-0 " : "opacity-0 translate-x-2 ") + (dark ? "bg-neutral-800 border-neutral-600 text-slate-300" : "bg-white border-slate-300 text-neutral-600")}>
           
           <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#F4485E]" /><span className="w-2.5 h-2.5 rounded-full bg-[#29A8E0]" /><span className="w-2.5 h-2.5 rounded-full bg-[#1A78A8]" /><span className="w-2.5 h-2.5 rounded-full bg-[#94A3B8]" /></span>
           <span>указывают, какому бренду принадлежит ссылка</span>
         </div>
       )}
       {isFirstCard && !adminControls && (
-        <div className={"pointer-events-none hidden lg:flex items-center gap-1.5 absolute left-full ml-3 top-3 whitespace-nowrap px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all duration-500 " + (showTip ? "opacity-100 translate-x-0 " : "opacity-0 -translate-x-2 ") + (dark ? "bg-slate-900 border-slate-700 text-slate-300" : "bg-white border-slate-300 text-slate-700")}>
+        <div className={"pointer-events-none hidden lg:flex items-center gap-1.5 absolute left-full ml-3 top-3 whitespace-nowrap px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all duration-500 " + (showTip ? "opacity-100 translate-x-0 " : "opacity-0 -translate-x-2 ") + (dark ? "bg-neutral-800 border-neutral-600 text-slate-300" : "bg-white border-slate-300 text-neutral-600")}>
           <ArrowLeft className="w-3.5 h-3.5 text-[#2094C8] shrink-0" /> <span>Нажмите, чтобы скопировать ссылку</span>
         </div>
       )}

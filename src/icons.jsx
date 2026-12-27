@@ -33,6 +33,6 @@ export function YukkiLogo({ className }) {
 
 export function WebzaimLogo({ className }) {
   return (
-    <img src="webzaim.png" alt="ВЕБЗАЙМ" className={(className || "w-9 h-9 rounded-xl shrink-0") + " object-contain bg-white border border-slate-300/60 dark:border-slate-700/60"} />
+    <img src="webzaim.png" alt="ВЕБЗАЙМ" className={(className || "w-9 h-9 rounded-xl shrink-0") + " object-contain bg-white border border-slate-300/60 dark:border-neutral-600/60"} />
   );
 }

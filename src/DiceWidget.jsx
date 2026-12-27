@@ -70,7 +70,7 @@ export function DiceWidget({ dark }) {
       )}
       <button type="button" onClick={handleRoll} title="Бросить кубики" className="flex items-center p-2 rounded-2xl cursor-pointer bg-transparent hover:scale-105 transition-transform">
         {dice.map((val, i) => (
-          <svg key={i} viewBox="0 0 24 24" className={"w-8 h-8 rounded-lg border transition-transform duration-150 " + (dark ? "bg-slate-900 border-slate-600" : "bg-white border-slate-400") + " " + (rolling ? rollCls[i] : posCls[i])}>
+          <svg key={i} viewBox="0 0 24 24" className={"w-8 h-8 rounded-lg border transition-transform duration-150 " + (dark ? "bg-neutral-800 border-slate-600" : "bg-white border-slate-400") + " " + (rolling ? rollCls[i] : posCls[i])}>
             {(PIPS[val] || []).map(([cx, cy], idx) => (
               <circle key={idx} cx={cx} cy={cy} r="2.1" fill={val === 6 || val === 1 ? "#F4485E" : "#2094C8"} />
             ))}

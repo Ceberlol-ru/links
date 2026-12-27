@@ -23,14 +23,14 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
   };
 
   return (
-    <div className={"min-h-screen flex flex-col items-center justify-center px-4 pb-10 " + (dark ? "bg-slate-950 text-slate-100" : "bg-slate-200/80 text-slate-900")}>
+    <div className={"min-h-screen flex flex-col items-center justify-center px-4 pb-10 " + (dark ? "bg-neutral-900 text-slate-100" : "bg-slate-200/80 text-neutral-800")}>
       <div className="w-full max-w-[400px]">
         <div className="flex justify-end mb-3">
-          <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50")}>
+          <button type="button" onClick={toggleDark} className={"p-2 rounded-lg border text-sm flex items-center gap-1.5 cursor-pointer " + (dark ? "bg-neutral-800 border-neutral-700 text-slate-200 hover:bg-neutral-700" : "bg-white border-slate-300 text-neutral-600 hover:bg-slate-50")}>
             {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
           </button>
         </div>
-        <div className={"rounded-2xl border p-6 " + (dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-300")}>
+        <div className={"rounded-2xl border p-6 " + (dark ? "bg-neutral-800 border-neutral-700" : "bg-white border-slate-300")}>
           <div className="flex items-center justify-center gap-2.5 mb-5">
             <YukkiLogo className="w-10 h-10 rounded-xl" />
             <WebzaimLogo className="w-10 h-10 rounded-xl" />
@@ -39,10 +39,10 @@ export function LoginScreen({ onLogin, loading, error, dark, toggleDark }) {
           <p className={"text-xs font-semibold text-center mb-6 " + (dark ? "text-slate-400" : "text-slate-500")}>ЮККИ • ВЕБЗАЙМ</p>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-slate-700")}>Пароль доступа</label>
+              <label className={"block text-xs font-medium mb-1.5 " + (dark ? "text-slate-300" : "text-neutral-600")}>Пароль доступа</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" autoComplete="off" style={{ WebkitTextSecurity: "disc" }} value={pass} onChange={(e) => { setPass(e.target.value); if (e.target.value.trim() !== lastTried.current) lastTried.current = ""; }} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-slate-950 border-slate-800 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-slate-900 focus:border-[#2094C8]")} />
+                <input type="text" autoComplete="off" style={{ WebkitTextSecurity: "disc" }} value={pass} onChange={(e) => { setPass(e.target.value); if (e.target.value.trim() !== lastTried.current) lastTried.current = ""; }} placeholder="Введите пароль" autoFocus className={"w-full pl-9 pr-3 py-2.5 rounded-xl border text-sm outline-none " + (dark ? "bg-neutral-900 border-neutral-700 text-white focus:border-[#38BDF8]" : "bg-slate-50 border-slate-300 text-neutral-800 focus:border-[#2094C8]")} />
               </div>
             </div>
             {loading && <p className="text-xs text-center opacity-70">Проверка пароля...</p>}

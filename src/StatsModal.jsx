@@ -7,13 +7,13 @@ export function StatsModal({ open, onClose, stats = {}, links = [], onResetStats
   links.forEach((l) => { linkMap[l.id] = l.title; });
   const topClicks = Object.entries(stats.clicks || {}).map(([id, cnt]) => ({ id, title: linkMap[id] || "Удалённая ссылка", count: Number(cnt || 0) })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 5);
   const topSearches = Object.entries(stats.searches || {}).map(([q, info]) => ({ q, count: Number(info?.count || 0), empty: Boolean(info?.empty) })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 8);
-  const boxCls = dark ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-300";
+  const boxCls = dark ? "bg-neutral-900 border-neutral-700" : "bg-slate-50 border-slate-300";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
-      <div className={"w-full max-w-[500px] max-h-[85vh] overflow-y-auto rounded-2xl border p-5 space-y-4 " + (dark ? "bg-slate-900 border-slate-800 text-slate-100" : "bg-white border-slate-300 text-slate-900")}>
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+      <div className={"w-full max-w-[500px] max-h-[85vh] overflow-y-auto rounded-2xl border p-5 space-y-4 " + (dark ? "bg-neutral-800 border-neutral-700 text-slate-100" : "bg-white border-slate-300 text-neutral-800")}>
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-neutral-700">
           <div className="flex items-center gap-2 font-bold text-base"><BarChart3 className="w-4 h-4 text-[#2094C8]" /> Статистика портала</div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:opacity-80 cursor-pointer"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} className="p-1.5 rounded-lg border border-slate-300 dark:border-neutral-600 hover:opacity-80 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <div className={"px-3 py-2.5 rounded-xl border flex items-center justify-between " + boxCls}>
@@ -22,7 +22,7 @@ export function StatsModal({ open, onClose, stats = {}, links = [], onResetStats
           </div>
           <div className={"px-3 py-2.5 rounded-xl border flex items-center justify-between " + boxCls}>
             <div><div className="text-[11px] opacity-70">Неверных паролей</div><div className="text-base font-extrabold text-[#F4485E]">{stats.wrongPass ?? 0}</div></div>
-            <div className="flex items-center gap-1.5">{(stats.wrongPass ?? 0) > 0 && <button type="button" onClick={() => onResetStats("wrongPass")} title="Сбросить" className="p-1 rounded border border-slate-300 dark:border-slate-700 opacity-70 hover:opacity-100 cursor-pointer"><RotateCcw className="w-3 h-3" /></button>}<ShieldAlert className="w-4 h-4 text-[#F4485E] opacity-80" /></div>
+            <div className="flex items-center gap-1.5">{(stats.wrongPass ?? 0) > 0 && <button type="button" onClick={() => onResetStats("wrongPass")} title="Сбросить" className="p-1 rounded border border-slate-300 dark:border-neutral-600 opacity-70 hover:opacity-100 cursor-pointer"><RotateCcw className="w-3 h-3" /></button>}<ShieldAlert className="w-4 h-4 text-[#F4485E] opacity-80" /></div>
           </div>
         </div>
         <div className={"p-3 rounded-xl border space-y-2 " + boxCls}>
