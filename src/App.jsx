@@ -181,7 +181,7 @@ export default function App() {
   if (!session) return <LoginScreen onLogin={handleLogin} loading={loading} error={error} dark={dark} toggleDark={() => setDark(!dark)} />;
   return (
     <div className={"min-h-screen py-6 px-4 " + (dark ? "bg-neutral-900 text-slate-100" : "bg-slate-200/80 text-neutral-800")}>
-      <div className="max-w-[680px] mx-auto">
+      <div className="max-w-[720px] mx-auto">
         <header className="flex items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5"><YukkiLogo className="w-8 h-8 rounded-lg" /><WebzaimLogo className="w-8 h-8 rounded-lg" /></div>
