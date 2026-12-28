@@ -1,5 +1,5 @@
 import React from "react";
-import { BarChart3, PieChart, Users, FileSpreadsheet, FolderKanban, ShieldCheck, Globe, Briefcase, Building2, Wallet, CreditCard, Calculator, Headphones, Headset, Settings, Link2, BookOpen, Calendar, CheckSquare, TrendingUp, Database, Soup, Percent, MessageSquare, Smartphone, Copy, Megaphone, Bot, Table, AlertTriangle, XCircle, Flag, RefreshCw, Download, PhoneIncoming, PhoneOff, FileCode, ListOrdered } from "lucide-react";
+import { BarChart3, PieChart, Users, FileSpreadsheet, FolderKanban, ShieldCheck, Globe, Briefcase, Building2, Wallet, CreditCard, Calculator, Headphones, Headset, Settings, Link2, BookOpen, Calendar, CheckSquare, TrendingUp, Database, Soup, Percent, MessageSquare, Smartphone, Copy, Megaphone, Bot, Table, AlertTriangle, XCircle, Flag, RefreshCw, Download, PhoneIncoming, PhoneOff, FileCode, ListOrdered, Armchair, HeartHandshake, Sparkles, Coffee } from "lucide-react";
 
 export const ICON_MAP = {
   BarChart3, PieChart, Users, FileSpreadsheet, FolderKanban,
