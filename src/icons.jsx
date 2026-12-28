@@ -7,7 +7,8 @@ export const ICON_MAP = {
   CreditCard, Calculator, Headphones, Headset, Settings, Link2,
   BookOpen, Calendar, CheckSquare, TrendingUp, Database,
   Soup, Percent, MessageSquare, Smartphone, Copy, Megaphone, Bot, Table,
-  AlertTriangle, XCircle, Flag, RefreshCw, Download, PhoneIncoming, PhoneOff, FileCode, ListOrdered
+  AlertTriangle, XCircle, Flag, RefreshCw, Download, PhoneIncoming, PhoneOff, FileCode, ListOrdered,
+  Armchair, HeartHandshake, Sparkles, Coffee
 };
 
 export const ICON_NAMES = Object.keys(ICON_MAP);
